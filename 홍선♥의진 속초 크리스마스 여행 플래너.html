@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 홍선♥의진 속초 2박 3일 크리스마스 여행 계획서</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Leaflet 지도 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            pretty: ['"Gowun Dodum"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #fbf7f4;
+      background-image: radial-gradient(#e7d8d0 0.8px, transparent 0.8px);
+      background-size: 18px 18px;
+      color: #2b211f;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    #mapWrap {
+      height: 110px;
+      transition: height 0.28s ease;
+    }
+    #mapWrap.minimized {
+      height: 0px;
+    }
+    #mapWrap.expanded {
+      height: 68vh;
+    }
+    #floatingMapPanel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.16);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-950">
+
+  <!-- 상단 크리스마스 겨울 바다 히어로 배너 -->
+  <header class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-rose-950 to-emerald-950 text-white">
+    <div class="pointer-events-none absolute -top-20 left-1/4 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-16 right-8 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl"></div>
+
+    <!-- 전구 가랜드 -->
+    <div class="pointer-events-none w-full overflow-hidden opacity-90">
+      <svg class="h-8 w-full sm:h-9" viewBox="0 0 1200 44" preserveAspectRatio="none" fill="none">
+        <path d="M0,4 Q150,34 300,8 T600,10 T900,8 T1200,6" stroke="#94a3b8" stroke-width="1.5" />
+        <circle cx="95" cy="18" r="4" fill="#fde047" class="star-twinkle" />
+        <circle cx="230" cy="18" r="4" fill="#fb7185" />
+        <circle cx="385" cy="18" r="4" fill="#fef08a" class="star-twinkle" />
+        <circle cx="535" cy="19" r="4" fill="#34d399" />
+        <circle cx="685" cy="18" r="4" fill="#fde047" />
+        <circle cx="835" cy="18" r="4" fill="#fb7185" class="star-twinkle" />
+        <circle cx="995" cy="18" r="4" fill="#fef08a" />
+        <circle cx="1115" cy="16" r="4" fill="#34d399" />
+      </svg>
+    </div>
+
+    <div class="relative mx-auto max-w-4xl px-4 pt-2 pb-8 sm:px-6 sm:pt-4 sm:pb-10">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold sm:text-sm">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-300/40 bg-rose-500/20 px-3 py-1 text-rose-100">
+          📍 속초 리슈빌S 시그니처
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-emerald-100">
+          🎄 2박 3일 크리스마스 커플 여행
+        </span>
+      </div>
+
+      <h1 class="font-pretty mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        홍선 <span class="text-rose-400">♥</span> 의진 속초 여행 계획서
+      </h1>
+      <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-rose-100/90 sm:text-base">
+        각자 가고 싶은 곳을 <strong class="text-amber-300">홍선 / 의진</strong>으로 체크해 두면 자동으로 저장됩니다. 카드를 눌러 상세 정보와 후기, 길안내를 확인해 보세요!
+      </p>
+
+      <!-- 여행 코스 진행 요약 바 -->
+      <div class="mt-6 rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="font-bold text-rose-50">❤️ 둘 다 찜한 공통 픽 진행률</span>
+          <span id="summary-progress-text" class="rounded-full bg-rose-500/25 px-2.5 py-0.5 font-extrabold text-amber-200">공통 0곳</span>
+        </div>
+        <div class="mt-2.5 h-3 w-full overflow-hidden rounded-full border border-white/10 bg-black/40 p-0.5">
+          <div id="summary-progress-bar" class="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] font-bold text-rose-100/90">
+          <span>💙 홍선 픽 <strong id="me-count" class="text-white">0</strong>곳</span>
+          <span>💗 의진 픽 <strong id="gf-count" class="text-white">0</strong>곳</span>
+          <span>❤️ 공통 픽 <strong id="both-count" class="text-amber-300">0</strong>곳</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 상단 고정 네비게이션 바 -->
+  <nav class="sticky top-0 z-30 border-b border-rose-900/15 bg-slate-950/95 text-slate-100 shadow-md backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+      <div class="no-scrollbar flex items-center gap-1 overflow-x-auto text-xs font-bold sm:gap-2 sm:text-sm">
+        <a href="#sec-stay" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🏨 숙소·충전</a>
+        <a href="#sec-food" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🍽️ 맛집</a>
+        <a href="#sec-market" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🍢 중앙시장</a>
+        <a href="#sec-spot" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">✨ 핫플·카페</a>
+      </div>
+
+      <button type="button" onclick="openBasketModal()" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-rose-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 active:scale-95 sm:px-3.5 sm:text-sm">
+        <span>🧺 우리 픽</span>
+        <span id="basket-badge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-rose-700">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="mx-auto max-w-4xl space-y-12 px-4 py-8 pb-44 sm:px-6 sm:py-10 sm:pb-48">
+
+    <!-- 필터 바 -->
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/80 bg-white/90 p-3.5 shadow-sm">
+      <div class="text-xs font-bold text-slate-600 sm:text-sm">
+        누구의 픽으로 모아볼까요?
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 rounded-xl bg-rose-50 p-1">
+          <button type="button" data-owner="all" class="owner-btn rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm transition">전체</button>
+          <button type="button" data-owner="me" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-blue-600 transition hover:bg-white/70">💙 홍선</button>
+          <button type="button" data-owner="gf" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-pink-600 transition hover:bg-white/70">💗 의진</button>
+          <button type="button" data-owner="both" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-white/70">❤️ 둘다</button>
+        </div>
+        <button type="button" onclick="openClearPicksModal()" class="whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-100 active:scale-95">
+          ↺ 픽 전체해제
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. 숙소 & 테슬라 슈퍼차저 -->
+    <section id="sec-stay" class="scroll-mt-20">
+      <div>
+        <span class="inline-block rounded-md bg-indigo-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">STAY &amp; CHARGING</span>
+        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">1. 숙소 &amp; 테슬라 슈퍼차저</h2>
+      </div>
+      <div id="grid-stay" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- 2. 아침 · 점심 · 저녁 맛집 후보 -->
+    <section id="sec-food" class="scroll-mt-20">
+      <div>
+        <span class="inline-block rounded-md bg-rose-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-rose-100">FOOD LIST</span>
+        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">2. 아침 · 점심 · 저녁 맛집 후보</h2>
+      </div>
+      <div class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
+        <button type="button" data-meal="all" class="meal-btn whitespace-nowrap rounded-full bg-slate-900 px-3.5 py-1.5 text-white">전체</button>
+        <button type="button" data-meal="breakfast" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">☀️ 아침</button>
+        <button type="button" data-meal="lunch" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">🍽️ 점심</button>
+        <button type="button" data-meal="dinner" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">🌙 저녁</button>
+      </div>
+      <div id="grid-food" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- 3. 속초 중앙시장 먹거리 -->
+    <section id="sec-market" class="scroll-mt-20">
+      <div>
+        <span class="inline-block rounded-md bg-orange-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-orange-100">CENTRAL MARKET</span>
+        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">3. 속초 중앙시장 인기 먹거리</h2>
+      </div>
+      <div id="grid-market" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- 4. 핫플 · 카페 · 포토스팟 -->
+    <section id="sec-spot" class="scroll-mt-20">
+      <div>
+        <span class="inline-block rounded-md bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">HOT SPOTS &amp; CAFE</span>
+        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">4. 핫플 · 카페 · 포토스팟</h2>
+      </div>
+      <div id="grid-spot" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-rose-200/80 bg-slate-950 px-4 pt-8 pb-44 text-center text-xs text-slate-300">
+    <p class="font-pretty text-base font-bold text-amber-300">🎄 홍선 ♥ 의진 속초 2박 3일 크리스마스 여행</p>
+    <p class="mt-1.5 text-slate-400">체크한 내역은 현재 기기에 자동 저장됩니다. 상단 [우리 픽]에서 카톡 공유용 목록을 복사할 수 있어요!</p>
+  </footer>
+
+  <!-- 하단 고정 지도 패널 -->
+  <div id="floatingMapPanel" class="border-t border-rose-200 bg-white/95 backdrop-blur-md">
+    <div id="btn-map-header" class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+      <div class="flex items-center gap-2 text-xs font-extrabold text-slate-900 sm:text-sm">
+        <i class="fa-solid fa-map-location-dot text-rose-600"></i>
+        <span class="whitespace-nowrap">속초 전체 코스 지도</span>
+      </div>
+      <div class="flex shrink-0 items-center gap-1.5" onclick="event.stopPropagation()">
+        <button type="button" id="btn-fit-map" class="whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">
+          <i class="fa-solid fa-crosshairs mr-1"></i>한눈에
+        </button>
+        <button type="button" id="btn-min-map" class="whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">
+          <i class="fa-solid fa-chevron-up mr-1"></i>지도 열기
+        </button>
+        <button type="button" id="btn-toggle-map" class="whitespace-nowrap rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-700">
+          <i class="fa-solid fa-expand mr-1"></i>크게 보기
+        </button>
+      </div>
+    </div>
+    <div id="mapWrap" class="minimized w-full overflow-hidden">
+      <div id="map" class="h-full w-full"></div>
+    </div>
+  </div>
+
+  <!-- 장소 상세 모달 -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true">
+    <div class="fixed inset-0" onclick="closeDetailModal()"></div>
+    <div class="animate-modal relative z-10 flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div class="flex items-start justify-between gap-4 bg-gradient-to-r from-slate-950 via-rose-950 to-emerald-950 px-5 py-5 text-white">
+        <div>
+          <span id="modal-cat" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">카테고리</span>
+          <h3 id="modal-name" class="font-pretty mt-2 text-xl font-bold text-white">장소 이름</h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" aria-label="닫기" class="rounded-full bg-white/10 p-2 text-slate-200 hover:bg-white/20">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div class="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        <p id="modal-desc" class="text-sm leading-relaxed text-slate-700"></p>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+          <span class="font-bold text-slate-800">📍 주소:</span> <span id="modal-addr"></span>
+        </div>
+        <div id="modal-pick-buttons" class="flex items-center gap-2"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="modal-btn-tmap" class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-blue-700 sm:text-sm">
+            🧭 T맵 검색용 복사
+          </button>
+          <button type="button" id="modal-btn-review" class="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700 sm:text-sm">
+            🔍 네이버 후기 보기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우리 픽 바구니 모달 -->
+  <div id="basket-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true">
+    <div class="fixed inset-0" onclick="closeBasketModal()"></div>
+    <div class="animate-modal relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div class="flex items-center justify-between bg-slate-950 px-5 py-4 text-white">
+        <div>
+          <h3 class="font-pretty text-lg font-bold text-amber-200">🧺 우리가 고른 속초 픽</h3>
+          <p class="text-[11px] text-slate-300">카톡으로 공유해서 동선을 맞춰보세요!</p>
+        </div>
+        <button type="button" onclick="closeBasketModal()" aria-label="닫기" class="rounded-full bg-white/10 p-2 text-slate-200 hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="basket-body" class="flex-1 space-y-2.5 overflow-y-auto bg-slate-50 px-5 py-4"></div>
+      <div class="flex items-center gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
+        <button type="button" onclick="closeBasketModal()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700">닫기</button>
+        <button type="button" onclick="copyBasketForKakao()" class="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-rose-700">
+          📋 카톡 공유용 목록 복사
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 픽 전체해제 확인 커스텀 모달 -->
+  <div id="clear-picks-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="fixed inset-0" onclick="closeClearPicksModal()"></div>
+    <div class="animate-modal relative z-10 w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-2xl text-rose-600">↺</div>
+      <h3 class="mt-4 text-lg font-extrabold text-slate-900">모든 픽을 해제할까요?</h3>
+      <p class="mt-1.5 text-sm text-slate-600">홍선·의진이 체크한 모든 장소 선택이 초기화됩니다.</p>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeClearPicksModal()" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100">취소</button>
+        <button type="button" onclick="confirmClearAllPicks()" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-rose-700">전체해제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
+    <div id="toast-msg" class="rounded-full bg-slate-950 px-5 py-3 text-xs font-bold text-amber-200 shadow-xl sm:text-sm"></div>
+  </div>
+
+  <!-- Leaflet 지도 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const STORAGE_KEY = 'sokcho_christmas_couple_picks_v1';
+
+    const CATEGORY_META = {
+      breakfast: { label: '☀️ 아침', badge: 'bg-amber-100 text-amber-800' },
+      lunch:     { label: '🍽️ 점심', badge: 'bg-sky-100 text-sky-800' },
+      dinner:    { label: '🌙 저녁', badge: 'bg-violet-100 text-violet-800' },
+      market:    { label: '🍢 중앙시장', badge: 'bg-orange-100 text-orange-800' },
+      spot:      { label: '✨ 핫플·카페', badge: 'bg-emerald-100 text-emerald-800' },
+      hotel:     { label: '🏨 우리 숙소', badge: 'bg-indigo-100 text-indigo-800' },
+      charger:   { label: '⚡ 슈퍼차저', badge: 'bg-rose-100 text-rose-800' }
+    };
+
+    const places = [
+      { id: 'h1', cat: 'hotel', name: '속초 리슈빌S 시그니처 (우리 숙소)', lat: 38.1879, lng: 128.5988, addr: '강원 속초시 조양동 1452', desc: '홍선♥의진의 2박 3일 아늑한 보금자리! 속초해수욕장·중앙시장·슈퍼차저 모두 가까워요.', defaultMe: true, defaultGf: true, alwaysShow: true },
+      { id: 'c1', cat: 'charger', name: '테슬라 슈퍼차저 · 롯데리조트 속초', lat: 38.1775, lng: 128.6059, addr: '강원 속초시 대포항길 186 (지하 3층)', desc: 'V3 250kW · 7기 운영. 숙소(리슈빌시그니처)에서 차로 약 5분 거리로 매우 가까움!', defaultMe: true, defaultGf: true, alwaysShow: true },
+      { id: 'c2', cat: 'charger', name: '테슬라 슈퍼차저 · 한화리조트 설악', lat: 38.2060, lng: 128.5268, addr: '강원 속초시 미시령로2983번길 111 (워터피아 주차장)', desc: 'V3 250kW · 6기 운영. 척산온천·설악산·순두부마을 코스와 묶어 충전하기 딱 좋음.', defaultMe: true, defaultGf: true, alwaysShow: true },
+
+      { id: 'b1', cat: 'breakfast', name: '단천식당', lat: 38.2016, lng: 128.5947, addr: '강원 속초시 아바이마을길 17', desc: '08:30 오픈. 뜨끈한 아바이순대국밥과 모둠순대로 겨울 아침을 열기 좋은 3대 전통 맛집.', defaultMe: true, defaultGf: true },
+      { id: 'b2', cat: 'breakfast', name: '88생선구이', lat: 38.2043, lng: 128.5924, addr: '강원 속초시 중앙부두길 71', desc: '08:30 오픈. 참숯에 직접 구워주는 겉바속촉 모둠 생선구이.', defaultMe: false, defaultGf: true },
+      { id: 'b3', cat: 'breakfast', name: '김영애할머니순두부', lat: 38.2039, lng: 128.5162, addr: '강원 속초시 원암학사평길 183', desc: '07:00 오픈. 몽글몽글하고 고소한 옛날 순두부.', defaultMe: true, defaultGf: false },
+      { id: 'b4', cat: 'breakfast', name: '황가네찜 (곰치국)', lat: 38.2096, lng: 128.5956, addr: '강원 속초시 영랑해안길 101', desc: '08:00 오픈. 칼칼하고 시원한 속초 명물 곰치국과 생태찌개.', defaultMe: false, defaultGf: false },
+      { id: 'b5', cat: 'breakfast', name: '동해순대국', lat: 38.1982, lng: 128.5835, addr: '강원 속초시 청초호반로 168', desc: '현지인들이 즐겨 찾는 깔끔하고 깊은 국물의 순대국밥 맛집.', defaultMe: false, defaultGf: false },
+
+      { id: 'l1', cat: 'lunch', name: '봉포머구리집', lat: 38.2102, lng: 128.5985, addr: '강원 속초시 영랑해안길 223', desc: '오션뷰와 함께 즐기는 푸짐한 모둠물회 & 성게미역국.', defaultMe: true, defaultGf: true },
+      { id: 'l2', cat: 'lunch', name: '청초수물회 본점', lat: 38.1947, lng: 128.5819, addr: '강원 속초시 엑스포로 12-36', desc: '청초호 뷰가 보이는 깔끔한 대형 매장. 해전물회와 섭국 조합 인기.', defaultMe: false, defaultGf: false },
+      { id: 'l3', cat: 'lunch', name: '엄지네포장마차 본점', lat: 38.1912, lng: 128.5861, addr: '강원 속초시 번영로105번길 10', desc: '매콤달콤한 꼬막무침비빔밥의 원조. 포장해서 야식으로도 굿!', defaultMe: true, defaultGf: false },
+      { id: 'l4', cat: 'lunch', name: '속초항아리물회', lat: 38.1924, lng: 128.6001, addr: '강원 속초시 해오름로 137', desc: '해수욕장 바로 앞 위치. 시원한 항아리 해물모둠물회와 오징어순대.', defaultMe: false, defaultGf: true },
+      { id: 'l5', cat: 'lunch', name: '장사항 홍게라면', lat: 38.2256, lng: 128.5910, addr: '강원 속초시 장사항해안길 47', desc: '통홍게가 통째로 올라간 진한 국물의 겨울 별미 라면.', defaultMe: false, defaultGf: false },
+      { id: 'l6', cat: 'lunch', name: '이조면옥', lat: 38.1951, lng: 128.5831, addr: '강원 속초시 엑스포로1길 26', desc: '살얼음 동동 함흥냉면과 명태회·가오리회냉면 로컬 맛집.', defaultMe: false, defaultGf: false },
+
+      { id: 'd1', cat: 'dinner', name: '감나무집감자옹심이', lat: 38.2035, lng: 128.5913, addr: '강원 속초시 중앙시장로 110-8', desc: '쫀득하고 구수한 감자옹심이 & 바삭한 감자전.', defaultMe: false, defaultGf: true },
+      { id: 'd2', cat: 'dinner', name: '스패로우 (속초 양식)', lat: 38.2072, lng: 128.5880, addr: '강원 속초시 수복로 248-1', desc: '크리스마스 데이트에 딱 맞는 아늑한 파스타 & 스테이크 레스토랑.', defaultMe: true, defaultGf: true },
+      { id: 'd3', cat: 'dinner', name: '최대게 (대포항)', lat: 38.1745, lng: 128.6074, addr: '강원 속초시 대포항희망길 65', desc: '대게·홍게 풀코스, 게딱지볶음밥과 대게라면까지 완벽한 저녁.', defaultMe: true, defaultGf: false },
+      { id: 'd4', cat: 'dinner', name: '속초 붉은대게 수산', lat: 38.1989, lng: 128.5961, addr: '강원 속초시 설악금강대교로 10', desc: '가성비 좋게 갓 찐 붉은대게와 모둠회를 즐길 수 있는 수산.', defaultMe: false, defaultGf: false },
+      { id: 'd5', cat: 'dinner', name: '신다신', lat: 38.2017, lng: 128.5945, addr: '강원 속초시 아바이마을길 22', desc: '가리국밥과 수제 아바이순대, 명태회냉면 아바이마을 터줏대감.', defaultMe: false, defaultGf: false },
+      { id: 'd6', cat: 'dinner', name: '속초포장마차거리', lat: 38.2063, lng: 128.5980, addr: '강원 속초시 영랑해안길 14', desc: '밤바다 낭만 가득! 말똥성게, 문어숙회, 닭새우 등 해산물 한잔.', defaultMe: false, defaultGf: true },
+
+      { id: 'm1', cat: 'market', name: '만석닭강정 본점', lat: 38.2044, lng: 128.5900, addr: '강원 속초시 중앙로147번길 16', desc: '속초 필수 코스! 식어도 바삭하고 매콤달콤한 닭강정.', defaultMe: true, defaultGf: true },
+      { id: 'm2', cat: 'market', name: '속초아저씨 튀김맛집', lat: 38.2042, lng: 128.5908, addr: '강원 속초시 중앙시장로6길 14', desc: '오징어순대, 새우튀김, 홍게튀김을 바삭하게 즉석에서 튀겨주는 맛집.', defaultMe: false, defaultGf: true },
+      { id: 'm3', cat: 'market', name: '속초막걸리술빵', lat: 38.2040, lng: 128.5903, addr: '강원 속초시 중앙시장로6길 14', desc: '따끈하고 폭신한 겨울 시장 간식 1위.', defaultMe: true, defaultGf: true },
+      { id: 'm4', cat: 'market', name: '강원옥 찹쌀떡', lat: 38.2043, lng: 128.5905, addr: '강원 속초시 중앙시장로6길 16', desc: '쫀득한 피에 달지 않은 팥앙금과 견과류가 듬뿍.', defaultMe: false, defaultGf: false },
+      { id: 'm5', cat: 'market', name: '속초샌드', lat: 38.2041, lng: 128.5902, addr: '강원 속초시 중앙시장로6길 15', desc: '고소한 버터쿠키 사이에 크림이 쏙! 감성 기념품으로 추천.', defaultMe: false, defaultGf: true },
+      { id: 'm6', cat: 'market', name: '현대아바이순대 (오징어순대)', lat: 38.2039, lng: 128.5909, addr: '강원 속초시 중앙시장로6길 24', desc: '계란옷 입혀 노릇하게 부쳐낸 고소한 오징어순대.', defaultMe: true, defaultGf: false },
+
+      { id: 's1', cat: 'spot', name: '속초아이 대관람차', lat: 38.1904, lng: 128.6032, addr: '강원 속초시 청호해안길 2', desc: '동해바다 노을 & 크리스마스 야간 조명 포토스팟 1위.', defaultMe: true, defaultGf: true },
+      { id: 's2', cat: 'spot', name: '영금정 일출 & 야경', lat: 38.2058, lng: 128.6001, addr: '강원 속초시 영금정로 43', desc: '파도 소리와 은은한 야간 조명이 아름다운 커플 산책.', defaultMe: false, defaultGf: true },
+      { id: 's3', cat: 'spot', name: '뮤지엄엑스', lat: 38.1941, lng: 128.5673, addr: '강원 속초시 온천로 232', desc: '추운 겨울 실내 데이트 최강자! 몽환적인 미디어아트 전시.', defaultMe: false, defaultGf: true },
+      { id: 's4', cat: 'spot', name: '척산온천 휴양촌', lat: 38.1872, lng: 128.5320, addr: '강원 속초시 관광로 327', desc: '겨울 속초의 묘미 노천 온천!', defaultMe: true, defaultGf: false },
+      { id: 's5', cat: 'spot', name: '보사노바 커피로스터스', lat: 38.1916, lng: 128.6020, addr: '강원 속초시 해오름로 161', desc: '해수욕장 바로 앞 대형 오션뷰 카페 & 크리스마스 트리.', defaultMe: true, defaultGf: true },
+      { id: 's6', cat: 'spot', name: '외옹치 바다향기로', lat: 38.1822, lng: 128.6061, addr: '강원 속초시 대포동 656-14', desc: '바다 바로 옆을 걷는 낭만적인 데크 산책로.', defaultMe: false, defaultGf: false },
+      { id: 's7', cat: 'spot', name: '아바이마을 갯배 체험', lat: 38.2022, lng: 128.5944, addr: '강원 속초시 중앙부두길 39', desc: '손으로 쇠줄을 끌어 건너는 특별한 커플 추억.', defaultMe: false, defaultGf: false },
+      { id: 's8', cat: 'spot', name: '칠성조선소', lat: 38.1966, lng: 128.5936, addr: '강원 속초시 중앙로46번길 45', desc: '옛 조선소를 개조한 감성 카페 & 청초호 뷰.', defaultMe: false, defaultGf: true },
+      { id: 's9', cat: 'spot', name: '설악 케이블카', lat: 38.1704, lng: 128.4867, addr: '강원 속초시 설악산로 1085', desc: '눈 덮인 설악산 권금성 절경을 편하게 올라가 감상.', defaultMe: true, defaultGf: false },
+      { id: 's10', cat: 'spot', name: '롯데리조트 속초 산책로', lat: 38.1778, lng: 128.6066, addr: '강원 속초시 대포항길 186', desc: '3면 바다 뷰와 로비 대형 크리스마스 트리 포토존.', defaultMe: false, defaultGf: false }
+    ];
+
+    let userPicks = {};
+    let ownerFilter = 'all';
+    let mealFilter = 'all';
+    let currentModalPlaceId = null;
+    let map = null;
+    let markersLayer = null;
+    let mapState = 'normal'; // 'minimized' | 'normal' | 'expanded'
+
+    function initMap() {
+      const el = document.getElementById('map');
+      if (!el || typeof L === 'undefined') return;
+      if (map) {
+        map.invalidateSize();
+        return;
+      }
+      map = L.map('map', { zoomControl: true }).setView([38.198, 128.588], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on('click', () => {
+        if (mapState !== 'expanded') setMapState('expanded');
+      });
+
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize();
+          fitMapBounds();
+        }
+      }, 350);
+    }
+
+    function setMapState(nextState) {
+      mapState = nextState;
+      const wrap = document.getElementById('mapWrap');
+      const toggleBtn = document.getElementById('btn-toggle-map');
+      const minBtn = document.getElementById('btn-min-map');
+
+      wrap.classList.remove('minimized', 'expanded');
+
+      if (mapState === 'minimized') {
+        wrap.classList.add('minimized');
+        minBtn.innerHTML = '<i class="fa-solid fa-chevron-up mr-1"></i>지도 열기';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-expand mr-1"></i>크게 보기';
+      } else if (mapState === 'expanded') {
+        wrap.classList.add('expanded');
+        minBtn.innerHTML = '<i class="fa-solid fa-minus mr-1"></i>최소화';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-compress mr-1"></i>작게 보기';
+      } else {
+        minBtn.innerHTML = '<i class="fa-solid fa-minus mr-1"></i>최소화';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-expand mr-1"></i>크게 보기';
+      }
+
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize();
+          if (mapState !== 'minimized') fitMapBounds();
+        }
+      }, 320);
+    }
+
+    function toggleMapSize() {
+      setMapState(mapState === 'expanded' ? 'normal' : 'expanded');
+    }
+
+    function renderMapMarkers(list) {
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+      const colors = {
+        hotel: '#4f46e5',
+        charger: '#e11d48',
+        breakfast: '#d97706',
+        lunch: '#0284c7',
+        dinner: '#7c3aed',
+        market: '#ea580c',
+        spot: '#059669'
+      };
+      list.forEach(p => {
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: p.cat === 'hotel' || p.cat === 'charger' ? 9 : 7,
+          fillColor: colors[p.cat] || '#e11d48',
+          color: '#ffffff',
+          weight: 2,
+          fillOpacity: 0.92
+        }).addTo(markersLayer);
+        marker.bindTooltip(p.name, { direction: 'top', offset: [0, -6] });
+        marker.on('click', () => openDetailModal(p.id));
+      });
+    }
+
+    function fitMapBounds() {
+      if (!map || !markersLayer) return;
+      const layers = markersLayer.getLayers();
+      if (!layers.length) return;
+      const group = L.featureGroup(layers);
+      map.fitBounds(group.getBounds().pad(0.15));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            userPicks = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      userPicks = {};
+      places.forEach(p => {
+        userPicks[p.id] = { me: !!p.defaultMe, gf: !!p.defaultGf };
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userPicks));
+      } catch (e) {}
+    }
+
+    function getPick(id) {
+      if (userPicks[id]) return userPicks[id];
+      const p = places.find(i => i.id === id);
+      return { me: !!(p && p.defaultMe), gf: !!(p && p.defaultGf) };
+    }
+
+    function togglePick(id, who) {
+      const cur = getPick(id);
+      userPicks[id] = {
+        me: who === 'me' ? !cur.me : cur.me,
+        gf: who === 'gf' ? !cur.gf : cur.gf
+      };
+      saveState();
+      renderAll();
+      if (currentModalPlaceId === id) renderDetailPickButtons(id);
+    }
+
+    function matchOwner(p) {
+      const pk = getPick(p.id);
+      if (ownerFilter === 'me') return pk.me;
+      if (ownerFilter === 'gf') return pk.gf;
+      if (ownerFilter === 'both') return pk.me && pk.gf;
+      return true;
+    }
+
+    function createCardHtml(p) {
+      const meta = CATEGORY_META[p.cat];
+      const pk = getPick(p.id);
+      const isBoth = pk.me && pk.gf;
+
+      return `
+        <div onclick="openDetailModal('${p.id}')" class="group flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${isBoth ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200/80 bg-white'}">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.badge}">${meta.label}</span>
+              ${isBoth ? '<span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">❤️ 공통 픽</span>' : ''}
+            </div>
+            <h3 class="mt-2.5 text-base font-extrabold text-slate-900 group-hover:text-rose-600">${p.name}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">${p.desc}</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-3">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); togglePick('${p.id}', 'me')" class="rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${pk.me ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-200 bg-white text-blue-600 hover:bg-blue-50'}">
+                ${pk.me ? '✓' : '+'} 홍선
+              </button>
+              <button type="button" onclick="event.stopPropagation(); togglePick('${p.id}', 'gf')" class="rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${pk.gf ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-200 bg-white text-pink-600 hover:bg-pink-50'}">
+                ${pk.gf ? '✓' : '+'} 의진
+              </button>
+            </div>
+            <span class="text-xs font-extrabold text-slate-500 group-hover:text-rose-600">상세보기 ›</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      // 요약 카운트
+      let meC = 0, gfC = 0, bothC = 0, anyC = 0;
+      places.forEach(p => {
+        const pk = getPick(p.id);
+        if (pk.me) meC++;
+        if (pk.gf) gfC++;
+        if (pk.me && pk.gf) bothC++;
+        if (pk.me || pk.gf) anyC++;
+      });
+      document.getElementById('me-count').textContent = meC;
+      document.getElementById('gf-count').textContent = gfC;
+      document.getElementById('both-count').textContent = bothC;
+      document.getElementById('basket-badge').textContent = anyC;
+      document.getElementById('summary-progress-text').textContent = `공통 ${bothC}곳`;
+      const pct = Math.min(100, Math.round((bothC / places.length) * 100));
+      document.getElementById('summary-progress-bar').style.width = `${pct}%`;
+
+      // 섹션별 렌더링
+      const stayItems = places.filter(p => (p.cat === 'hotel' || p.cat === 'charger') && matchOwner(p));
+      const foodItems = places.filter(p => ['breakfast', 'lunch', 'dinner'].includes(p.cat) && (mealFilter === 'all' || p.cat === mealFilter) && matchOwner(p));
+      const marketItems = places.filter(p => p.cat === 'market' && matchOwner(p));
+      const spotItems = places.filter(p => p.cat === 'spot' && matchOwner(p));
+
+      const emptyMsg = '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-center text-sm text-slate-400">해당 필터에 맞는 장소가 없어요.</div>';
+      document.getElementById('grid-stay').innerHTML = stayItems.length ? stayItems.map(createCardHtml).join('') : emptyMsg;
+      document.getElementById('grid-food').innerHTML = foodItems.length ? foodItems.map(createCardHtml).join('') : emptyMsg;
+      document.getElementById('grid-market').innerHTML = marketItems.length ? marketItems.map(createCardHtml).join('') : emptyMsg;
+      document.getElementById('grid-spot').innerHTML = spotItems.length ? spotItems.map(createCardHtml).join('') : emptyMsg;
+
+      const mapItems = [...stayItems, ...foodItems, ...marketItems, ...spotItems].filter(p => {
+        const pk = getPick(p.id);
+        return pk.me || pk.gf;
+      });
+      renderMapMarkers(mapItems);
+    }
+
+    function openDetailModal(id) {
+      const p = places.find(i => i.id === id);
+      if (!p) return;
+      currentModalPlaceId = id;
+      document.getElementById('modal-cat').textContent = CATEGORY_META[p.cat].label;
+      document.getElementById('modal-name').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.desc;
+      document.getElementById('modal-addr').textContent = p.addr;
+      renderDetailPickButtons(id);
+
+      const tmapBtn = document.getElementById('modal-btn-tmap');
+      tmapBtn.textContent = '🧭 T맵 내비 실행';
+      tmapBtn.onclick = () => {
+        const tmapUrl = `tmap://route?goalname=${encodeURIComponent(p.name)}&goalx=${p.lng}&goaly=${p.lat}`;
+        copyText(p.name);
+        showToast(`"${p.name}" T맵 내비를 실행합니다!`);
+        window.location.href = tmapUrl;
+      };
+      document.getElementById('modal-btn-review').onclick = () => {
+        const url = `https://search.naver.com/search.naver?query=${encodeURIComponent('속초 ' + p.name + ' 후기')}`;
+        const w = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!w) {
+          copyText(url);
+          showToast('후기 검색 링크를 복사했어요!');
+        }
+      };
+
+      const m = document.getElementById('detail-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderDetailPickButtons(id) {
+      const pk = getPick(id);
+      document.getElementById('modal-pick-buttons').innerHTML = `
+        <button type="button" onclick="togglePick('${id}', 'me')" class="flex-1 rounded-xl border py-2.5 text-sm font-extrabold transition ${pk.me ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-200 bg-blue-50 text-blue-700'}">
+          ${pk.me ? '✓ 홍선 픽 완료' : '+ 홍선 픽 담기'}
+        </button>
+        <button type="button" onclick="togglePick('${id}', 'gf')" class="flex-1 rounded-xl border py-2.5 text-sm font-extrabold transition ${pk.gf ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-200 bg-pink-50 text-pink-700'}">
+          ${pk.gf ? '✓ 의진 픽 완료' : '+ 의진 픽 담기'}
+        </button>
+      `;
+    }
+
+    function closeDetailModal() {
+      const m = document.getElementById('detail-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      currentModalPlaceId = null;
+    }
+
+    function openBasketModal() {
+      const picked = places.filter(p => {
+        const pk = getPick(p.id);
+        return pk.me || pk.gf;
+      });
+      const body = document.getElementById('basket-body');
+      if (!picked.length) {
+        body.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">아직 체크한 장소가 없어요!</div>';
+      } else {
+        body.innerHTML = picked.map(p => {
+          const pk = getPick(p.id);
+          const badge = (pk.me && pk.gf) ? '❤️ 둘다' : (pk.me ? '💙 홍선' : '💗 의진');
+          return `
+            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500">${CATEGORY_META[p.cat].label} · ${badge}</div>
+                <div class="text-sm font-extrabold text-slate-900">${p.name}</div>
+                <div class="text-[11px] text-slate-400">${p.addr}</div>
+              </div>
+              <button type="button" onclick="copyText('${p.name.replace(/'/g, "\\'")}'); showToast('장소 이름 복사됨!');" class="shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
+                복사
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      const m = document.getElementById('basket-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeBasketModal() {
+      const m = document.getElementById('basket-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyBasketForKakao() {
+      const picked = places.filter(p => {
+        const pk = getPick(p.id);
+        return pk.me || pk.gf;
+      });
+      if (!picked.length) {
+        showToast('먼저 가고 싶은 곳을 체크해 주세요!');
+        return;
+      }
+      let txt = '🎄 [홍선♥의진 속초 2박 3일] 우리가 고른 픽\n\n';
+      picked.forEach(p => {
+        const pk = getPick(p.id);
+        const tag = (pk.me && pk.gf) ? '❤️둘다' : (pk.me ? '💙홍선' : '💗의진');
+        txt += `• [${tag}] ${p.name} (${p.addr})\n`;
+      });
+      copyText(txt.trim());
+      showToast('📋 카톡 공유용 목록이 복사되었습니다!');
+    }
+
+    function openClearPicksModal() {
+      const m = document.getElementById('clear-picks-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeClearPicksModal() {
+      const m = document.getElementById('clear-picks-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmClearAllPicks() {
+      places.forEach(p => {
+        userPicks[p.id] = { me: false, gf: false };
+      });
+      saveState();
+      renderAll();
+      if (currentModalPlaceId) renderDetailPickButtons(currentModalPlaceId);
+      closeClearPicksModal();
+      showToast('↺ 모든 픽이 해제되었습니다.');
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-4');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-4');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    document.querySelectorAll('.owner-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ownerFilter = btn.dataset.owner;
+        document.querySelectorAll('.owner-btn').forEach(b => b.classList.remove('bg-white', 'shadow-sm'));
+        btn.classList.add('bg-white', 'shadow-sm');
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.meal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mealFilter = btn.dataset.meal;
+        document.querySelectorAll('.meal-btn').forEach(b => {
+          b.className = 'meal-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-600';
+        });
+        btn.className = 'meal-btn rounded-full bg-slate-900 px-3 py-1 text-white';
+        renderAll();
+      });
+    });
+
+    document.getElementById('btn-toggle-map').addEventListener('click', () => toggleMapSize());
+    document.getElementById('btn-min-map').addEventListener('click', () => {
+      setMapState(mapState === 'minimized' ? 'normal' : 'minimized');
+    });
+    document.getElementById('btn-map-header').addEventListener('click', () => {
+      setMapState(mapState === 'minimized' ? 'expanded' : (mapState === 'expanded' ? 'minimized' : 'expanded'));
+    });
+    document.getElementById('btn-fit-map').addEventListener('click', () => {
+      if (mapState === 'minimized') setMapState('normal');
+      setTimeout(fitMapBounds, 320);
+    });
+
+    loadState();
+    initMap();
+    renderAll();
+    // 처음엔 깔끔하게 최소화 상태로 시작하거나, 지도가 바로 보이도록 normal 후 보정
+    setMapState('minimized');
+    setTimeout(() => {
+      if (map) map.invalidateSize();
+    }, 500);
+  </script>
+</body>
+</html>
