@@ -1,784 +1,781 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎄 홍선♥의진 속초 2박 3일 크리스마스 여행 계획서</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Leaflet 지도 CSS -->
+  <title>홍선 ♥ 의진 | 속초 2박 3일 크리스마스 여행 플래너</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-            pretty: ['"Gowun Dodum"', '"Noto Sans KR"', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
   <style>
+    :root {
+      --bg: #fff8f9;
+      --card: #ffffff;
+      --ink: #222633;
+      --muted: #667085;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --blue: #2563eb;
+      --pink: #db2777;
+      --line: #f1d5dc;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #fbf7f4;
-      background-image: radial-gradient(#e7d8d0 0.8px, transparent 0.8px);
-      background-size: 18px 18px;
-      color: #2b211f;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #fff1f4 0%, var(--bg) 260px);
+      color: var(--ink);
+      padding-bottom: 120px;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .animate-modal {
-      animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 1; }
-    }
-    .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-    #mapWrap {
-      height: 110px;
-      transition: height 0.28s ease;
-    }
-    #mapWrap.minimized {
-      height: 0px;
-    }
-    #mapWrap.expanded {
-      height: 68vh;
-    }
-    #floatingMapPanel {
+    #snowContainer {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.16);
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 6px rgba(225, 29, 72, 0.25);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 55%, #fb7185 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 14px 32px rgba(190, 18, 60, 0.22);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sync-badge {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .hero p { margin: 0 0 16px; opacity: 0.95; font-size: 0.96rem; }
+    .progress-box {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      transition: width 0.25s ease;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .btn.primary { background: #111827; color: #fff; border-color: #111827; }
+    .btn.add { background: #059669; color: #fff; border-color: #059669; }
+
+    .map-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    #map {
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+      transition: height 0.25s ease;
+    }
+    #map.expanded { height: 70vh; }
+
+    h2.sec-title {
+      margin: 24px 0 12px;
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card.both { border-color: #fb7185; box-shadow: 0 6px 20px rgba(225, 29, 72, 0.14); }
+    .card.custom { border-style: dashed; border-color: #10b981; }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .custom-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #047857;
+      margin-left: 4px;
+    }
+    .both-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffe4e6;
+      color: #be123c;
+      align-self: flex-start;
+    }
+    .addr { font-size: 0.84rem; color: var(--muted); }
+    .desc { font-size: 0.92rem; margin: 0; line-height: 1.45; }
+    .picks { display: flex; gap: 8px; }
+    .pick-btn {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pick-btn.me.on { background: #dbeafe; border-color: var(--blue); color: var(--blue); }
+    .pick-btn.gf.on { background: #fce7f3; border-color: var(--pink); color: var(--pink); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .actions a, .actions button {
+      font-size: 0.84rem;
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .actions .del-btn {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      max-height: 88vh;
+      overflow: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 1200;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body class="antialiased selection:bg-rose-200 selection:text-rose-950">
+<body>
+  <div id="snowContainer"></div>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>🎄 홍선 ♥ 의진 속초 2박 3일 크리스마스 플래너</h1>
+        <span class="sync-badge" id="syncStatus">🟡 DB 연결 중...</span>
+      </div>
+      <p id="summaryText">둘 중 한 명이라도 체크한 곳만 지도에 표시돼요. (실시간 공유 중)</p>
+      <div class="progress-box"><div class="progress-bar" id="progressBar"></div></div>
+    </header>
 
-  <!-- 상단 크리스마스 겨울 바다 히어로 배너 -->
-  <header class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-rose-950 to-emerald-950 text-white">
-    <div class="pointer-events-none absolute -top-20 left-1/4 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-16 right-8 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl"></div>
-
-    <!-- 전구 가랜드 -->
-    <div class="pointer-events-none w-full overflow-hidden opacity-90">
-      <svg class="h-8 w-full sm:h-9" viewBox="0 0 1200 44" preserveAspectRatio="none" fill="none">
-        <path d="M0,4 Q150,34 300,8 T600,10 T900,8 T1200,6" stroke="#94a3b8" stroke-width="1.5" />
-        <circle cx="95" cy="18" r="4" fill="#fde047" class="star-twinkle" />
-        <circle cx="230" cy="18" r="4" fill="#fb7185" />
-        <circle cx="385" cy="18" r="4" fill="#fef08a" class="star-twinkle" />
-        <circle cx="535" cy="19" r="4" fill="#34d399" />
-        <circle cx="685" cy="18" r="4" fill="#fde047" />
-        <circle cx="835" cy="18" r="4" fill="#fb7185" class="star-twinkle" />
-        <circle cx="995" cy="18" r="4" fill="#fef08a" />
-        <circle cx="1115" cy="16" r="4" fill="#34d399" />
-      </svg>
+    <div class="toolbar">
+      <button class="btn active" data-filter="all">전체보기</button>
+      <button class="btn" data-filter="me">💙 홍선 픽</button>
+      <button class="btn" data-filter="gf">💗 의진 픽</button>
+      <button class="btn" data-filter="both">❤️ 공통 픽</button>
+      <button class="btn add" id="openAddModalBtn">➕ 맛집·장소 추가</button>
+      <button class="btn primary" id="openBasketBtn">🧺 우리 픽 & 카톡 복사</button>
+      <button class="btn danger" id="resetBtn">↺ 픽 전체해제</button>
     </div>
 
-    <div class="relative mx-auto max-w-4xl px-4 pt-2 pb-8 sm:px-6 sm:pt-4 sm:pb-10">
-      <div class="flex flex-wrap items-center gap-2 text-xs font-bold sm:text-sm">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-300/40 bg-rose-500/20 px-3 py-1 text-rose-100">
-          📍 속초 리슈빌S 시그니처
-        </span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-emerald-100">
-          🎄 2박 3일 크리스마스 커플 여행
-        </span>
+    <section class="map-card">
+      <div class="map-head">
+        <strong id="mapCaption">지도 (체크된 장소 0곳 표시 중 · 클릭 시 확대)</strong>
+        <button class="btn" id="toggleMapBtn">크게 보기</button>
       </div>
-
-      <h1 class="font-pretty mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-        홍선 <span class="text-rose-400">♥</span> 의진 속초 여행 계획서
-      </h1>
-      <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-rose-100/90 sm:text-base">
-        각자 가고 싶은 곳을 <strong class="text-amber-300">홍선 / 의진</strong>으로 체크해 두면 자동으로 저장됩니다. 카드를 눌러 상세 정보와 후기, 길안내를 확인해 보세요!
-      </p>
-
-      <!-- 여행 코스 진행 요약 바 -->
-      <div class="mt-6 rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-sm">
-        <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="font-bold text-rose-50">❤️ 둘 다 찜한 공통 픽 진행률</span>
-          <span id="summary-progress-text" class="rounded-full bg-rose-500/25 px-2.5 py-0.5 font-extrabold text-amber-200">공통 0곳</span>
-        </div>
-        <div class="mt-2.5 h-3 w-full overflow-hidden rounded-full border border-white/10 bg-black/40 p-0.5">
-          <div id="summary-progress-bar" class="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] font-bold text-rose-100/90">
-          <span>💙 홍선 픽 <strong id="me-count" class="text-white">0</strong>곳</span>
-          <span>💗 의진 픽 <strong id="gf-count" class="text-white">0</strong>곳</span>
-          <span>❤️ 공통 픽 <strong id="both-count" class="text-amber-300">0</strong>곳</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 상단 고정 네비게이션 바 -->
-  <nav class="sticky top-0 z-30 border-b border-rose-900/15 bg-slate-950/95 text-slate-100 shadow-md backdrop-blur-md">
-    <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-      <div class="no-scrollbar flex items-center gap-1 overflow-x-auto text-xs font-bold sm:gap-2 sm:text-sm">
-        <a href="#sec-stay" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🏨 숙소·충전</a>
-        <a href="#sec-food" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🍽️ 맛집</a>
-        <a href="#sec-market" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">🍢 중앙시장</a>
-        <a href="#sec-spot" class="whitespace-nowrap rounded-xl px-2.5 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white">✨ 핫플·카페</a>
-      </div>
-
-      <button type="button" onclick="openBasketModal()" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-rose-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 active:scale-95 sm:px-3.5 sm:text-sm">
-        <span>🧺 우리 픽</span>
-        <span id="basket-badge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-rose-700">0</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- 메인 콘텐츠 -->
-  <main class="mx-auto max-w-4xl space-y-12 px-4 py-8 pb-44 sm:px-6 sm:py-10 sm:pb-48">
-
-    <!-- 필터 바 -->
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/80 bg-white/90 p-3.5 shadow-sm">
-      <div class="text-xs font-bold text-slate-600 sm:text-sm">
-        누구의 픽으로 모아볼까요?
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1 rounded-xl bg-rose-50 p-1">
-          <button type="button" data-owner="all" class="owner-btn rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm transition">전체</button>
-          <button type="button" data-owner="me" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-blue-600 transition hover:bg-white/70">💙 홍선</button>
-          <button type="button" data-owner="gf" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-pink-600 transition hover:bg-white/70">💗 의진</button>
-          <button type="button" data-owner="both" class="owner-btn rounded-lg px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-white/70">❤️ 둘다</button>
-        </div>
-        <button type="button" onclick="openClearPicksModal()" class="whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-100 active:scale-95">
-          ↺ 픽 전체해제
-        </button>
-      </div>
-    </div>
-
-    <!-- 1. 숙소 & 테슬라 슈퍼차저 -->
-    <section id="sec-stay" class="scroll-mt-20">
-      <div>
-        <span class="inline-block rounded-md bg-indigo-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">STAY &amp; CHARGING</span>
-        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">1. 숙소 &amp; 테슬라 슈퍼차저</h2>
-      </div>
-      <div id="grid-stay" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+      <div id="map"></div>
     </section>
 
-    <!-- 2. 아침 · 점심 · 저녁 맛집 후보 -->
-    <section id="sec-food" class="scroll-mt-20">
-      <div>
-        <span class="inline-block rounded-md bg-rose-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-rose-100">FOOD LIST</span>
-        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">2. 아침 · 점심 · 저녁 맛집 후보</h2>
-      </div>
-      <div class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
-        <button type="button" data-meal="all" class="meal-btn whitespace-nowrap rounded-full bg-slate-900 px-3.5 py-1.5 text-white">전체</button>
-        <button type="button" data-meal="breakfast" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">☀️ 아침</button>
-        <button type="button" data-meal="lunch" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">🍽️ 점심</button>
-        <button type="button" data-meal="dinner" class="meal-btn whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600">🌙 저녁</button>
-      </div>
-      <div id="grid-food" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
-    </section>
-
-    <!-- 3. 속초 중앙시장 먹거리 -->
-    <section id="sec-market" class="scroll-mt-20">
-      <div>
-        <span class="inline-block rounded-md bg-orange-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-orange-100">CENTRAL MARKET</span>
-        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">3. 속초 중앙시장 인기 먹거리</h2>
-      </div>
-      <div id="grid-market" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
-    </section>
-
-    <!-- 4. 핫플 · 카페 · 포토스팟 -->
-    <section id="sec-spot" class="scroll-mt-20">
-      <div>
-        <span class="inline-block rounded-md bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">HOT SPOTS &amp; CAFE</span>
-        <h2 class="font-pretty mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">4. 핫플 · 카페 · 포토스팟</h2>
-      </div>
-      <div id="grid-spot" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
-    </section>
-
-  </main>
-
-  <!-- 푸터 -->
-  <footer class="border-t border-rose-200/80 bg-slate-950 px-4 pt-8 pb-44 text-center text-xs text-slate-300">
-    <p class="font-pretty text-base font-bold text-amber-300">🎄 홍선 ♥ 의진 속초 2박 3일 크리스마스 여행</p>
-    <p class="mt-1.5 text-slate-400">체크한 내역은 현재 기기에 자동 저장됩니다. 상단 [우리 픽]에서 카톡 공유용 목록을 복사할 수 있어요!</p>
-  </footer>
-
-  <!-- 하단 고정 지도 패널 -->
-  <div id="floatingMapPanel" class="border-t border-rose-200 bg-white/95 backdrop-blur-md">
-    <div id="btn-map-header" class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
-      <div class="flex items-center gap-2 text-xs font-extrabold text-slate-900 sm:text-sm">
-        <i class="fa-solid fa-map-location-dot text-rose-600"></i>
-        <span class="whitespace-nowrap">속초 전체 코스 지도</span>
-      </div>
-      <div class="flex shrink-0 items-center gap-1.5" onclick="event.stopPropagation()">
-        <button type="button" id="btn-fit-map" class="whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">
-          <i class="fa-solid fa-crosshairs mr-1"></i>한눈에
-        </button>
-        <button type="button" id="btn-min-map" class="whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">
-          <i class="fa-solid fa-chevron-up mr-1"></i>지도 열기
-        </button>
-        <button type="button" id="btn-toggle-map" class="whitespace-nowrap rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-700">
-          <i class="fa-solid fa-expand mr-1"></i>크게 보기
-        </button>
-      </div>
-    </div>
-    <div id="mapWrap" class="minimized w-full overflow-hidden">
-      <div id="map" class="h-full w-full"></div>
-    </div>
+    <div id="sectionsRoot"></div>
   </div>
 
-  <!-- 장소 상세 모달 -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true">
-    <div class="fixed inset-0" onclick="closeDetailModal()"></div>
-    <div class="animate-modal relative z-10 flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-      <div class="flex items-start justify-between gap-4 bg-gradient-to-r from-slate-950 via-rose-950 to-emerald-950 px-5 py-5 text-white">
-        <div>
-          <span id="modal-cat" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">카테고리</span>
-          <h3 id="modal-name" class="font-pretty mt-2 text-xl font-bold text-white">장소 이름</h3>
-        </div>
-        <button type="button" onclick="closeDetailModal()" aria-label="닫기" class="rounded-full bg-white/10 p-2 text-slate-200 hover:bg-white/20">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
-      </div>
-      <div class="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-        <p id="modal-desc" class="text-sm leading-relaxed text-slate-700"></p>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-          <span class="font-bold text-slate-800">📍 주소:</span> <span id="modal-addr"></span>
-        </div>
-        <div id="modal-pick-buttons" class="flex items-center gap-2"></div>
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" id="modal-btn-tmap" class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-blue-700 sm:text-sm">
-            🧭 T맵 검색용 복사
-          </button>
-          <button type="button" id="modal-btn-review" class="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700 sm:text-sm">
-            🔍 네이버 후기 보기
-          </button>
-        </div>
-      </div>
-    </div>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
   </div>
+  <div class="toast" id="toast"></div>
 
-  <!-- 우리 픽 바구니 모달 -->
-  <div id="basket-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true">
-    <div class="fixed inset-0" onclick="closeBasketModal()"></div>
-    <div class="animate-modal relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-      <div class="flex items-center justify-between bg-slate-950 px-5 py-4 text-white">
-        <div>
-          <h3 class="font-pretty text-lg font-bold text-amber-200">🧺 우리가 고른 속초 픽</h3>
-          <p class="text-[11px] text-slate-300">카톡으로 공유해서 동선을 맞춰보세요!</p>
-        </div>
-        <button type="button" onclick="closeBasketModal()" aria-label="닫기" class="rounded-full bg-white/10 p-2 text-slate-200 hover:bg-white/20">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="basket-body" class="flex-1 space-y-2.5 overflow-y-auto bg-slate-50 px-5 py-4"></div>
-      <div class="flex items-center gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
-        <button type="button" onclick="closeBasketModal()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700">닫기</button>
-        <button type="button" onclick="copyBasketForKakao()" class="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-rose-700">
-          📋 카톡 공유용 목록 복사
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 픽 전체해제 확인 커스텀 모달 -->
-  <div id="clear-picks-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-    <div class="fixed inset-0" onclick="closeClearPicksModal()"></div>
-    <div class="animate-modal relative z-10 w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-2xl text-rose-600">↺</div>
-      <h3 class="mt-4 text-lg font-extrabold text-slate-900">모든 픽을 해제할까요?</h3>
-      <p class="mt-1.5 text-sm text-slate-600">홍선·의진이 체크한 모든 장소 선택이 초기화됩니다.</p>
-      <div class="mt-6 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeClearPicksModal()" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100">취소</button>
-        <button type="button" onclick="confirmClearAllPicks()" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-rose-700">전체해제</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 토스트 -->
-  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
-    <div id="toast-msg" class="rounded-full bg-slate-950 px-5 py-3 text-xs font-bold text-amber-200 shadow-xl sm:text-sm"></div>
-  </div>
-
-  <!-- Leaflet 지도 JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    const STORAGE_KEY = 'sokcho_christmas_couple_picks_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const CATEGORY_META = {
-      breakfast: { label: '☀️ 아침', badge: 'bg-amber-100 text-amber-800' },
-      lunch:     { label: '🍽️ 점심', badge: 'bg-sky-100 text-sky-800' },
-      dinner:    { label: '🌙 저녁', badge: 'bg-violet-100 text-violet-800' },
-      market:    { label: '🍢 중앙시장', badge: 'bg-orange-100 text-orange-800' },
-      spot:      { label: '✨ 핫플·카페', badge: 'bg-emerald-100 text-emerald-800' },
-      hotel:     { label: '🏨 우리 숙소', badge: 'bg-indigo-100 text-indigo-800' },
-      charger:   { label: '⚡ 슈퍼차저', badge: 'bg-rose-100 text-rose-800' }
+    const firebaseConfig = {
+      databaseURL: "https://christmas-trip-f903f-default-rtdb.firebaseio.com/"
     };
 
-    const places = [
-      { id: 'h1', cat: 'hotel', name: '속초 리슈빌S 시그니처 (우리 숙소)', lat: 38.1879, lng: 128.5988, addr: '강원 속초시 조양동 1452', desc: '홍선♥의진의 2박 3일 아늑한 보금자리! 속초해수욕장·중앙시장·슈퍼차저 모두 가까워요.', defaultMe: true, defaultGf: true, alwaysShow: true },
-      { id: 'c1', cat: 'charger', name: '테슬라 슈퍼차저 · 롯데리조트 속초', lat: 38.1775, lng: 128.6059, addr: '강원 속초시 대포항길 186 (지하 3층)', desc: 'V3 250kW · 7기 운영. 숙소(리슈빌시그니처)에서 차로 약 5분 거리로 매우 가까움!', defaultMe: true, defaultGf: true, alwaysShow: true },
-      { id: 'c2', cat: 'charger', name: '테슬라 슈퍼차저 · 한화리조트 설악', lat: 38.2060, lng: 128.5268, addr: '강원 속초시 미시령로2983번길 111 (워터피아 주차장)', desc: 'V3 250kW · 6기 운영. 척산온천·설악산·순두부마을 코스와 묶어 충전하기 딱 좋음.', defaultMe: true, defaultGf: true, alwaysShow: true },
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const picksRef = ref(db, "trip/picks");
+    const customPlacesRef = ref(db, "trip/customPlaces");
 
-      { id: 'b1', cat: 'breakfast', name: '단천식당', lat: 38.2016, lng: 128.5947, addr: '강원 속초시 아바이마을길 17', desc: '08:30 오픈. 뜨끈한 아바이순대국밥과 모둠순대로 겨울 아침을 열기 좋은 3대 전통 맛집.', defaultMe: true, defaultGf: true },
-      { id: 'b2', cat: 'breakfast', name: '88생선구이', lat: 38.2043, lng: 128.5924, addr: '강원 속초시 중앙부두길 71', desc: '08:30 오픈. 참숯에 직접 구워주는 겉바속촉 모둠 생선구이.', defaultMe: false, defaultGf: true },
-      { id: 'b3', cat: 'breakfast', name: '김영애할머니순두부', lat: 38.2039, lng: 128.5162, addr: '강원 속초시 원암학사평길 183', desc: '07:00 오픈. 몽글몽글하고 고소한 옛날 순두부.', defaultMe: true, defaultGf: false },
-      { id: 'b4', cat: 'breakfast', name: '황가네찜 (곰치국)', lat: 38.2096, lng: 128.5956, addr: '강원 속초시 영랑해안길 101', desc: '08:00 오픈. 칼칼하고 시원한 속초 명물 곰치국과 생태찌개.', defaultMe: false, defaultGf: false },
-      { id: 'b5', cat: 'breakfast', name: '동해순대국', lat: 38.1982, lng: 128.5835, addr: '강원 속초시 청초호반로 168', desc: '현지인들이 즐겨 찾는 깔끔하고 깊은 국물의 순대국밥 맛집.', defaultMe: false, defaultGf: false },
+    const STORAGE_KEY = 'sokcho_christmas_couple_picks_v1';
 
-      { id: 'l1', cat: 'lunch', name: '봉포머구리집', lat: 38.2102, lng: 128.5985, addr: '강원 속초시 영랑해안길 223', desc: '오션뷰와 함께 즐기는 푸짐한 모둠물회 & 성게미역국.', defaultMe: true, defaultGf: true },
-      { id: 'l2', cat: 'lunch', name: '청초수물회 본점', lat: 38.1947, lng: 128.5819, addr: '강원 속초시 엑스포로 12-36', desc: '청초호 뷰가 보이는 깔끔한 대형 매장. 해전물회와 섭국 조합 인기.', defaultMe: false, defaultGf: false },
-      { id: 'l3', cat: 'lunch', name: '엄지네포장마차 본점', lat: 38.1912, lng: 128.5861, addr: '강원 속초시 번영로105번길 10', desc: '매콤달콤한 꼬막무침비빔밥의 원조. 포장해서 야식으로도 굿!', defaultMe: true, defaultGf: false },
-      { id: 'l4', cat: 'lunch', name: '속초항아리물회', lat: 38.1924, lng: 128.6001, addr: '강원 속초시 해오름로 137', desc: '해수욕장 바로 앞 위치. 시원한 항아리 해물모둠물회와 오징어순대.', defaultMe: false, defaultGf: true },
-      { id: 'l5', cat: 'lunch', name: '장사항 홍게라면', lat: 38.2256, lng: 128.5910, addr: '강원 속초시 장사항해안길 47', desc: '통홍게가 통째로 올라간 진한 국물의 겨울 별미 라면.', defaultMe: false, defaultGf: false },
-      { id: 'l6', cat: 'lunch', name: '이조면옥', lat: 38.1951, lng: 128.5831, addr: '강원 속초시 엑스포로1길 26', desc: '살얼음 동동 함흥냉면과 명태회·가오리회냉면 로컬 맛집.', defaultMe: false, defaultGf: false },
+    const BASE_PLACES = [
+      // 숙소 & 슈퍼차저
+      { id: 'stay-1', section: 'stay', category: '숙소', name: '속초리슈빌시그니쳐', addr: '강원 속초시 조양동 1452', lat: 38.1879, lng: 128.5985, desc: '우리 숙소 기준점', blog: 'https://search.naver.com/search.naver?query=속초리슈빌시그니쳐+후기' },
+      { id: 'ev-1', section: 'stay', category: '슈퍼차저', name: '테슬라 슈퍼차저 롯데리조트 속초', addr: '강원 속초시 대포동 264-1 (B3F)', lat: 38.1746, lng: 128.6062, desc: '250kW 충전기 운영 정보 확인 필요', blog: 'https://search.naver.com/search.naver?query=롯데리조트+속초+테슬라+슈퍼차저' },
+      { id: 'ev-2', section: 'stay', category: '슈퍼차저', name: '테슬라 슈퍼차저 한화리조트 설악', addr: '강원 속초시 미시령로2983번길 111', lat: 38.2044, lng: 128.5162, desc: '워터피아 주차장 인근 충전 포인트', blog: 'https://search.naver.com/search.naver?query=한화리조트+설악+테슬라+슈퍼차저' },
 
-      { id: 'd1', cat: 'dinner', name: '감나무집감자옹심이', lat: 38.2035, lng: 128.5913, addr: '강원 속초시 중앙시장로 110-8', desc: '쫀득하고 구수한 감자옹심이 & 바삭한 감자전.', defaultMe: false, defaultGf: true },
-      { id: 'd2', cat: 'dinner', name: '스패로우 (속초 양식)', lat: 38.2072, lng: 128.5880, addr: '강원 속초시 수복로 248-1', desc: '크리스마스 데이트에 딱 맞는 아늑한 파스타 & 스테이크 레스토랑.', defaultMe: true, defaultGf: true },
-      { id: 'd3', cat: 'dinner', name: '최대게 (대포항)', lat: 38.1745, lng: 128.6074, addr: '강원 속초시 대포항희망길 65', desc: '대게·홍게 풀코스, 게딱지볶음밥과 대게라면까지 완벽한 저녁.', defaultMe: true, defaultGf: false },
-      { id: 'd4', cat: 'dinner', name: '속초 붉은대게 수산', lat: 38.1989, lng: 128.5961, addr: '강원 속초시 설악금강대교로 10', desc: '가성비 좋게 갓 찐 붉은대게와 모둠회를 즐길 수 있는 수산.', defaultMe: false, defaultGf: false },
-      { id: 'd5', cat: 'dinner', name: '신다신', lat: 38.2017, lng: 128.5945, addr: '강원 속초시 아바이마을길 22', desc: '가리국밥과 수제 아바이순대, 명태회냉면 아바이마을 터줏대감.', defaultMe: false, defaultGf: false },
-      { id: 'd6', cat: 'dinner', name: '속초포장마차거리', lat: 38.2063, lng: 128.5980, addr: '강원 속초시 영랑해안길 14', desc: '밤바다 낭만 가득! 말똥성게, 문어숙회, 닭새우 등 해산물 한잔.', defaultMe: false, defaultGf: true },
+      // 아침
+      { id: 'bf-1', section: 'food', category: '아침', name: '단천식당', addr: '강원 속초시 수복로 125', lat: 38.2069, lng: 128.5904, desc: '담백한 섭국·가자미조림 아침 코스', blog: 'https://search.naver.com/search.naver?query=속초+단천식당+후기' },
+      { id: 'bf-2', section: 'food', category: '아침', name: '청초수물회 인근 해장국집', addr: '강원 속초시 엑스포로 12-35', lat: 38.1912, lng: 128.5934, desc: '속 풀리는 아침 식사 후보', blog: 'https://search.naver.com/search.naver?query=속초+아침+해장국+후기' },
+      { id: 'bf-3', section: 'food', category: '아침', name: '사돈집', addr: '강원 속초시 중앙로147번길 16', lat: 38.2055, lng: 128.5919, desc: '전통 섭국·생선구이 아침 후보', blog: 'https://search.naver.com/search.naver?query=속초+사돈집+후기' },
+      { id: 'bf-4', section: 'food', category: '아침', name: '88생선구이', addr: '강원 속초시 중앙로147번길 16', lat: 38.2057, lng: 128.5923, desc: '숯불 모둠 생선구이 인기 후보', blog: 'https://search.naver.com/search.naver?query=속초+88생선구이+후기' },
+      { id: 'bf-5', section: 'food', category: '아침', name: '해변아침전복죽', addr: '강원 속초시 해오름로 180', lat: 38.1981, lng: 128.6036, desc: '따뜻한 전복죽·성게미역국 후보', blog: 'https://search.naver.com/search.naver?query=속초+전복죽+후기' },
 
-      { id: 'm1', cat: 'market', name: '만석닭강정 본점', lat: 38.2044, lng: 128.5900, addr: '강원 속초시 중앙로147번길 16', desc: '속초 필수 코스! 식어도 바삭하고 매콤달콤한 닭강정.', defaultMe: true, defaultGf: true },
-      { id: 'm2', cat: 'market', name: '속초아저씨 튀김맛집', lat: 38.2042, lng: 128.5908, addr: '강원 속초시 중앙시장로6길 14', desc: '오징어순대, 새우튀김, 홍게튀김을 바삭하게 즉석에서 튀겨주는 맛집.', defaultMe: false, defaultGf: true },
-      { id: 'm3', cat: 'market', name: '속초막걸리술빵', lat: 38.2040, lng: 128.5903, addr: '강원 속초시 중앙시장로6길 14', desc: '따끈하고 폭신한 겨울 시장 간식 1위.', defaultMe: true, defaultGf: true },
-      { id: 'm4', cat: 'market', name: '강원옥 찹쌀떡', lat: 38.2043, lng: 128.5905, addr: '강원 속초시 중앙시장로6길 16', desc: '쫀득한 피에 달지 않은 팥앙금과 견과류가 듬뿍.', defaultMe: false, defaultGf: false },
-      { id: 'm5', cat: 'market', name: '속초샌드', lat: 38.2041, lng: 128.5902, addr: '강원 속초시 중앙시장로6길 15', desc: '고소한 버터쿠키 사이에 크림이 쏙! 감성 기념품으로 추천.', defaultMe: false, defaultGf: true },
-      { id: 'm6', cat: 'market', name: '현대아바이순대 (오징어순대)', lat: 38.2039, lng: 128.5909, addr: '강원 속초시 중앙시장로6길 24', desc: '계란옷 입혀 노릇하게 부쳐낸 고소한 오징어순대.', defaultMe: true, defaultGf: false },
+      // 점심
+      { id: 'ln-1', section: 'food', category: '점심', name: '봉포머구리집', addr: '강원 속초시 영랑해안길 223', lat: 38.2216, lng: 128.5968, desc: '성게알밥·물회 대표 점심 후보', blog: 'https://search.naver.com/search.naver?query=속초+봉포머구리집+후기' },
+      { id: 'ln-2', section: 'food', category: '점심', name: '이모네식당', addr: '강원 속초시 영랑호반길 75', lat: 38.2194, lng: 128.5877, desc: '생선찜·섭국 점심 후보', blog: 'https://search.naver.com/search.naver?query=속초+이모네식당+후기' },
+      { id: 'ln-3', section: 'food', category: '점심', name: '만석닭강정 본점', addr: '강원 속초시 만천로 36', lat: 38.1872, lng: 128.5739, desc: '포장·간식 겸용 스테디셀러', blog: 'https://search.naver.com/search.naver?query=만석닭강정+본점+후기' },
+      { id: 'ln-4', section: 'food', category: '점심', name: '속초붉은대게수산', addr: '강원 속초시 동명항길 31', lat: 38.2131, lng: 128.6038, desc: '게딱지볶음밥·홍게 코스', blog: 'https://search.naver.com/search.naver?query=속초+붉은대게+후기' },
+      { id: 'ln-5', section: 'food', category: '점심', name: '아바이마을 실향민순대', addr: '강원 속초시 청호해안길 87', lat: 38.2022, lng: 128.5948, desc: '갯배 타고 건너가는 아바이순대', blog: 'https://search.naver.com/search.naver?query=속초+아바이마을+순대+후기' },
+      { id: 'ln-6', section: 'food', category: '점심', name: '칠성조선소 카페·브런치', addr: '강원 속초시 중앙로46번길 45', lat: 38.2016, lng: 128.5964, desc: '바다뷰 감성 브런치·커피', blog: 'https://search.naver.com/search.naver?query=칠성조선소+후기' },
 
-      { id: 's1', cat: 'spot', name: '속초아이 대관람차', lat: 38.1904, lng: 128.6032, addr: '강원 속초시 청호해안길 2', desc: '동해바다 노을 & 크리스마스 야간 조명 포토스팟 1위.', defaultMe: true, defaultGf: true },
-      { id: 's2', cat: 'spot', name: '영금정 일출 & 야경', lat: 38.2058, lng: 128.6001, addr: '강원 속초시 영금정로 43', desc: '파도 소리와 은은한 야간 조명이 아름다운 커플 산책.', defaultMe: false, defaultGf: true },
-      { id: 's3', cat: 'spot', name: '뮤지엄엑스', lat: 38.1941, lng: 128.5673, addr: '강원 속초시 온천로 232', desc: '추운 겨울 실내 데이트 최강자! 몽환적인 미디어아트 전시.', defaultMe: false, defaultGf: true },
-      { id: 's4', cat: 'spot', name: '척산온천 휴양촌', lat: 38.1872, lng: 128.5320, addr: '강원 속초시 관광로 327', desc: '겨울 속초의 묘미 노천 온천!', defaultMe: true, defaultGf: false },
-      { id: 's5', cat: 'spot', name: '보사노바 커피로스터스', lat: 38.1916, lng: 128.6020, addr: '강원 속초시 해오름로 161', desc: '해수욕장 바로 앞 대형 오션뷰 카페 & 크리스마스 트리.', defaultMe: true, defaultGf: true },
-      { id: 's6', cat: 'spot', name: '외옹치 바다향기로', lat: 38.1822, lng: 128.6061, addr: '강원 속초시 대포동 656-14', desc: '바다 바로 옆을 걷는 낭만적인 데크 산책로.', defaultMe: false, defaultGf: false },
-      { id: 's7', cat: 'spot', name: '아바이마을 갯배 체험', lat: 38.2022, lng: 128.5944, addr: '강원 속초시 중앙부두길 39', desc: '손으로 쇠줄을 끌어 건너는 특별한 커플 추억.', defaultMe: false, defaultGf: false },
-      { id: 's8', cat: 'spot', name: '칠성조선소', lat: 38.1966, lng: 128.5936, addr: '강원 속초시 중앙로46번길 45', desc: '옛 조선소를 개조한 감성 카페 & 청초호 뷰.', defaultMe: false, defaultGf: true },
-      { id: 's9', cat: 'spot', name: '설악 케이블카', lat: 38.1704, lng: 128.4867, addr: '강원 속초시 설악산로 1085', desc: '눈 덮인 설악산 권금성 절경을 편하게 올라가 감상.', defaultMe: true, defaultGf: false },
-      { id: 's10', cat: 'spot', name: '롯데리조트 속초 산책로', lat: 38.1778, lng: 128.6066, addr: '강원 속초시 대포항길 186', desc: '3면 바다 뷰와 로비 대형 크리스마스 트리 포토존.', defaultMe: false, defaultGf: false }
+      // 저녁
+      { id: 'dn-1', section: 'food', category: '저녁', name: '대포항 회센터', addr: '강원 속초시 대포항희망길 55', lat: 38.1763, lng: 128.6085, desc: '겨울 제철 모둠회·매운탕', blog: 'https://search.naver.com/search.naver?query=대포항+회센터+후기' },
+      { id: 'dn-2', section: 'food', category: '저녁', name: '동명항 포차거리', addr: '강원 속초시 동명항길 일대', lat: 38.2148, lng: 128.6042, desc: '크리스마스 밤 감성 술·안주 코스', blog: 'https://search.naver.com/search.naver?query=동명항+포차거리+후기' },
+      { id: 'dn-3', section: 'food', category: '저녁', name: '속초등대해수욕장 고기·조개구이', addr: '강원 속초시 영랑해안길 일대', lat: 38.2159, lng: 128.6054, desc: '오션뷰 저녁 식사 후보', blog: 'https://search.naver.com/search.naver?query=속초+조개구이+후기' },
+      { id: 'dn-4', section: 'food', category: '저녁', name: '청초호 인근 다이닝', addr: '강원 속초시 조양동 일대', lat: 38.1945, lng: 128.5952, desc: '커플 분위기 내기 좋은 저녁', blog: 'https://search.naver.com/search.naver?query=속초+데이트+저녁+후기' },
+      { id: 'dn-5', section: 'food', category: '저녁', name: '속초항 오징어난전', addr: '강원 속초시 중앙로 254', lat: 38.2089, lng: 128.6011, desc: '현장 감성 오징어회·통찜', blog: 'https://search.naver.com/search.naver?query=속초+오징어난전+후기' },
+      { id: 'dn-6', section: 'food', category: '저녁', name: '설악산 인근 한우·산채정식', addr: '강원 속초시 설악산로 일대', lat: 38.1988, lng: 128.5322, desc: '따뜻한 국물과 고기 저녁', blog: 'https://search.naver.com/search.naver?query=속초+한우+후기' },
+
+      // 핫플 & 카페
+      { id: 'hp-1', section: 'spot', category: '핫플', name: '속초아이 대관람차', addr: '강원 속초시 청호해안길 2', lat: 38.1996, lng: 128.5988, desc: '해변 야경 포토스팟', blog: 'https://search.naver.com/search.naver?query=속초아이+후기' },
+      { id: 'hp-2', section: 'spot', category: '핫플', name: '영금정 해돋이정자', addr: '강원 속초시 영금정로 43', lat: 38.2122, lng: 128.6068, desc: '겨울 바다 산책 코스', blog: 'https://search.naver.com/search.naver?query=영금정+후기' },
+      { id: 'hp-3', section: 'spot', category: '핫플', name: '뮤지엄엑스', addr: '강원 속초시 엑스포로 78', lat: 38.1879, lng: 128.5902, desc: '실내 미디어아트 데이트', blog: 'https://search.naver.com/search.naver?query=속초+뮤지엄엑스+후기' },
+      { id: 'hp-4', section: 'spot', category: '핫플', name: '척산온천휴양촌', addr: '강원 속초시 미시령로2983번길 88', lat: 38.2031, lng: 128.5114, desc: '겨울 온천 힐링 코스', blog: 'https://search.naver.com/search.naver?query=척산온천+후기' },
+      { id: 'hp-5', section: 'spot', category: '카페', name: '보사노바 커피로스터스', addr: '강원 속초시 해오름로 168', lat: 38.1973, lng: 128.6032, desc: '루프탑 오션뷰 카페', blog: 'https://search.naver.com/search.naver?query=보사노바+속초+후기' },
+      { id: 'hp-6', section: 'spot', category: '시장', name: '속초관광수산시장(중앙시장)', addr: '강원 속초시 중앙로147번길 12', lat: 38.2054, lng: 128.5914, desc: '새우강정·씨앗호떡·분식 투어', blog: 'https://search.naver.com/search.naver?query=속초관광수산시장+후기' }
     ];
 
-    let userPicks = {};
-    let ownerFilter = 'all';
-    let mealFilter = 'all';
-    let currentModalPlaceId = null;
-    let map = null;
-    let markersLayer = null;
-    let mapState = 'normal'; // 'minimized' | 'normal' | 'expanded'
+    const SECTIONS = [
+      { id: 'stay', title: '🏨 숙소 & 테슬라 슈퍼차저' },
+      { id: 'food', title: '🍽️ 아침 · 점심 · 저녁 먹거리' },
+      { id: 'spot', title: '🎄 크리스마스 핫플 · 카페 · 시장' }
+    ];
+
+    let picks = loadLocalPicks();
+    let customPlaces = [];
+    let activeFilter = 'all';
+    let map, markerLayer;
+
+    function getAllPlaces() {
+      return [...BASE_PLACES, ...customPlaces];
+    }
+
+    function loadLocalPicks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalPicks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+    }
+
+    function setSyncStatus(ok, text) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.style.background = ok ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function openTmap(place) {
+      const lat = place.lat || 38.204;
+      const lng = place.lng || 128.591;
+      const url = `tmap://route?goalname=${encodeURIComponent(place.name)}&goalx=${lng}&goaly=${lat}`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${place.name} (${place.addr})`).catch(() => {});
+      }
+      showToast(`T맵 호출 시도 · 주소 복사됨: ${place.name}`);
+    }
+
+    function initSnow() {
+      const box = document.getElementById('snowContainer');
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement('div');
+        s.className = 'flake';
+        s.textContent = '❄';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.fontSize = (10 + Math.random() * 10) + 'px';
+        s.style.animationDuration = (7 + Math.random() * 8) + 's';
+        s.style.animationDelay = (-Math.random() * 10) + 's';
+        box.appendChild(s);
+      }
+    }
 
     function initMap() {
-      const el = document.getElementById('map');
-      if (!el || typeof L === 'undefined') return;
-      if (map) {
-        map.invalidateSize();
-        return;
-      }
-      map = L.map('map', { zoomControl: true }).setView([38.198, 128.588], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      map = L.map('map').setView([38.198, 128.595], 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap'
       }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-
-      map.on('click', () => {
-        if (mapState !== 'expanded') setMapState('expanded');
-      });
-
-      setTimeout(() => {
-        if (map) {
-          map.invalidateSize();
-          fitMapBounds();
-        }
-      }, 350);
+      markerLayer = L.layerGroup().addTo(map);
     }
 
-    function setMapState(nextState) {
-      mapState = nextState;
-      const wrap = document.getElementById('mapWrap');
-      const toggleBtn = document.getElementById('btn-toggle-map');
-      const minBtn = document.getElementById('btn-min-map');
-
-      wrap.classList.remove('minimized', 'expanded');
-
-      if (mapState === 'minimized') {
-        wrap.classList.add('minimized');
-        minBtn.innerHTML = '<i class="fa-solid fa-chevron-up mr-1"></i>지도 열기';
-        toggleBtn.innerHTML = '<i class="fa-solid fa-expand mr-1"></i>크게 보기';
-      } else if (mapState === 'expanded') {
-        wrap.classList.add('expanded');
-        minBtn.innerHTML = '<i class="fa-solid fa-minus mr-1"></i>최소화';
-        toggleBtn.innerHTML = '<i class="fa-solid fa-compress mr-1"></i>작게 보기';
-      } else {
-        minBtn.innerHTML = '<i class="fa-solid fa-minus mr-1"></i>최소화';
-        toggleBtn.innerHTML = '<i class="fa-solid fa-expand mr-1"></i>크게 보기';
-      }
-
-      setTimeout(() => {
-        if (map) {
-          map.invalidateSize();
-          if (mapState !== 'minimized') fitMapBounds();
-        }
-      }, 320);
-    }
-
-    function toggleMapSize() {
-      setMapState(mapState === 'expanded' ? 'normal' : 'expanded');
-    }
-
-    function renderMapMarkers(list) {
-      if (!map || !markersLayer) return;
-      markersLayer.clearLayers();
-      const colors = {
-        hotel: '#4f46e5',
-        charger: '#e11d48',
-        breakfast: '#d97706',
-        lunch: '#0284c7',
-        dinner: '#7c3aed',
-        market: '#ea580c',
-        spot: '#059669'
-      };
-      list.forEach(p => {
-        const marker = L.circleMarker([p.lat, p.lng], {
-          radius: p.cat === 'hotel' || p.cat === 'charger' ? 9 : 7,
-          fillColor: colors[p.cat] || '#e11d48',
-          color: '#ffffff',
-          weight: 2,
-          fillOpacity: 0.92
-        }).addTo(markersLayer);
-        marker.bindTooltip(p.name, { direction: 'top', offset: [0, -6] });
-        marker.on('click', () => openDetailModal(p.id));
-      });
-    }
-
-    function fitMapBounds() {
-      if (!map || !markersLayer) return;
-      const layers = markersLayer.getLayers();
-      if (!layers.length) return;
-      const group = L.featureGroup(layers);
-      map.fitBounds(group.getBounds().pad(0.15));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            userPicks = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-      userPicks = {};
-      places.forEach(p => {
-        userPicks[p.id] = { me: !!p.defaultMe, gf: !!p.defaultGf };
-      });
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(userPicks));
-      } catch (e) {}
-    }
-
-    function getPick(id) {
-      if (userPicks[id]) return userPicks[id];
-      const p = places.find(i => i.id === id);
-      return { me: !!(p && p.defaultMe), gf: !!(p && p.defaultGf) };
-    }
-
-    function togglePick(id, who) {
-      const cur = getPick(id);
-      userPicks[id] = {
-        me: who === 'me' ? !cur.me : cur.me,
-        gf: who === 'gf' ? !cur.gf : cur.gf
-      };
-      saveState();
-      renderAll();
-      if (currentModalPlaceId === id) renderDetailPickButtons(id);
-    }
-
-    function matchOwner(p) {
-      const pk = getPick(p.id);
-      if (ownerFilter === 'me') return pk.me;
-      if (ownerFilter === 'gf') return pk.gf;
-      if (ownerFilter === 'both') return pk.me && pk.gf;
-      return true;
-    }
-
-    function createCardHtml(p) {
-      const meta = CATEGORY_META[p.cat];
-      const pk = getPick(p.id);
-      const isBoth = pk.me && pk.gf;
-
-      return `
-        <div onclick="openDetailModal('${p.id}')" class="group flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${isBoth ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200/80 bg-white'}">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.badge}">${meta.label}</span>
-              ${isBoth ? '<span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">❤️ 공통 픽</span>' : ''}
-            </div>
-            <h3 class="mt-2.5 text-base font-extrabold text-slate-900 group-hover:text-rose-600">${p.name}</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">${p.desc}</p>
-          </div>
-          <div class="mt-4 flex items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-3">
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="event.stopPropagation(); togglePick('${p.id}', 'me')" class="rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${pk.me ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-200 bg-white text-blue-600 hover:bg-blue-50'}">
-                ${pk.me ? '✓' : '+'} 홍선
-              </button>
-              <button type="button" onclick="event.stopPropagation(); togglePick('${p.id}', 'gf')" class="rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${pk.gf ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-200 bg-white text-pink-600 hover:bg-pink-50'}">
-                ${pk.gf ? '✓' : '+'} 의진
-              </button>
-            </div>
-            <span class="text-xs font-extrabold text-slate-500 group-hover:text-rose-600">상세보기 ›</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAll() {
-      // 요약 카운트
-      let meC = 0, gfC = 0, bothC = 0, anyC = 0;
-      places.forEach(p => {
-        const pk = getPick(p.id);
-        if (pk.me) meC++;
-        if (pk.gf) gfC++;
-        if (pk.me && pk.gf) bothC++;
-        if (pk.me || pk.gf) anyC++;
-      });
-      document.getElementById('me-count').textContent = meC;
-      document.getElementById('gf-count').textContent = gfC;
-      document.getElementById('both-count').textContent = bothC;
-      document.getElementById('basket-badge').textContent = anyC;
-      document.getElementById('summary-progress-text').textContent = `공통 ${bothC}곳`;
-      const pct = Math.min(100, Math.round((bothC / places.length) * 100));
-      document.getElementById('summary-progress-bar').style.width = `${pct}%`;
-
-      // 섹션별 렌더링
-      const stayItems = places.filter(p => (p.cat === 'hotel' || p.cat === 'charger') && matchOwner(p));
-      const foodItems = places.filter(p => ['breakfast', 'lunch', 'dinner'].includes(p.cat) && (mealFilter === 'all' || p.cat === mealFilter) && matchOwner(p));
-      const marketItems = places.filter(p => p.cat === 'market' && matchOwner(p));
-      const spotItems = places.filter(p => p.cat === 'spot' && matchOwner(p));
-
-      const emptyMsg = '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-center text-sm text-slate-400">해당 필터에 맞는 장소가 없어요.</div>';
-      document.getElementById('grid-stay').innerHTML = stayItems.length ? stayItems.map(createCardHtml).join('') : emptyMsg;
-      document.getElementById('grid-food').innerHTML = foodItems.length ? foodItems.map(createCardHtml).join('') : emptyMsg;
-      document.getElementById('grid-market').innerHTML = marketItems.length ? marketItems.map(createCardHtml).join('') : emptyMsg;
-      document.getElementById('grid-spot').innerHTML = spotItems.length ? spotItems.map(createCardHtml).join('') : emptyMsg;
-
-      const mapItems = [...stayItems, ...foodItems, ...marketItems, ...spotItems].filter(p => {
-        const pk = getPick(p.id);
+    function renderMap() {
+      markerLayer.clearLayers();
+      const allPlaces = getAllPlaces();
+      const checked = allPlaces.filter(p => {
+        const pk = picks[p.id] || {};
         return pk.me || pk.gf;
       });
-      renderMapMarkers(mapItems);
+      document.getElementById('mapCaption').textContent =
+        `지도 (체크된 장소 ${checked.length}곳 표시 중 · 클릭 시 확대)`;
+
+      const bounds = [];
+      checked.forEach(p => {
+        if (!p.lat || !p.lng) return;
+        const pk = picks[p.id] || {};
+        const label = pk.me && pk.gf ? '❤️ 공통' : pk.me ? '💙 홍선' : '💗 의진';
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: 9,
+          color: '#fff',
+          weight: 2,
+          fillColor: pk.me && pk.gf ? '#e11d48' : pk.me ? '#2563eb' : '#db2777',
+          fillOpacity: 0.95
+        }).addTo(markerLayer);
+
+        marker.bindTooltip(`${label} · ${p.name}`);
+        marker.on('click', () => {
+          openTmap(p);
+          openDetailModal(p);
+        });
+        bounds.push([p.lat, p.lng]);
+      });
+
+      if (bounds.length) {
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+      }
     }
 
-    function openDetailModal(id) {
-      const p = places.find(i => i.id === id);
-      if (!p) return;
-      currentModalPlaceId = id;
-      document.getElementById('modal-cat').textContent = CATEGORY_META[p.cat].label;
-      document.getElementById('modal-name').textContent = p.name;
-      document.getElementById('modal-desc').textContent = p.desc;
-      document.getElementById('modal-addr').textContent = p.addr;
-      renderDetailPickButtons(id);
+    function renderSections() {
+      const root = document.getElementById('sectionsRoot');
+      root.innerHTML = '';
+      const allPlaces = getAllPlaces();
 
-      const tmapBtn = document.getElementById('modal-btn-tmap');
-      tmapBtn.textContent = '🧭 T맵 내비 실행';
-      tmapBtn.onclick = () => {
-        const tmapUrl = `tmap://route?goalname=${encodeURIComponent(p.name)}&goalx=${p.lng}&goaly=${p.lat}`;
-        copyText(p.name);
-        showToast(`"${p.name}" T맵 내비를 실행합니다!`);
-        window.location.href = tmapUrl;
-      };
-      document.getElementById('modal-btn-review').onclick = () => {
-        const url = `https://search.naver.com/search.naver?query=${encodeURIComponent('속초 ' + p.name + ' 후기')}`;
-        const w = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!w) {
-          copyText(url);
-          showToast('후기 검색 링크를 복사했어요!');
+      SECTIONS.forEach(sec => {
+        const items = allPlaces.filter(p => {
+          if (p.section !== sec.id) return false;
+          const pk = picks[p.id] || {};
+          if (activeFilter === 'me') return !!pk.me;
+          if (activeFilter === 'gf') return !!pk.gf;
+          if (activeFilter === 'both') return !!(pk.me && pk.gf);
+          return true;
+        });
+
+        const h2 = document.createElement('h2');
+        h2.className = 'sec-title';
+        h2.textContent = `${sec.title} (${items.length})`;
+        root.appendChild(h2);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        items.forEach(p => {
+          const pk = picks[p.id] || {};
+          const isBoth = !!(pk.me && pk.gf);
+          const card = document.createElement('article');
+          card.className = 'card' + (isBoth ? ' both' : '') + (p.isCustom ? ' custom' : '');
+          card.innerHTML = `
+            <div class="card-top">
+              <div>
+                <strong>${p.name}</strong>${p.isCustom ? '<span class="custom-pill">직접추가</span>' : ''}
+                <div class="addr">${p.addr || '주소 미입력'}</div>
+              </div>
+              <span class="badge">${p.category}</span>
+            </div>
+            ${isBoth ? '<div class="both-pill">❤️ 홍선·의진 공통 픽</div>' : ''}
+            <p class="desc">${p.desc || ''}</p>
+            <div class="picks">
+              <button class="pick-btn me ${pk.me ? 'on' : ''}" data-id="${p.id}" data-who="me">💙 홍선</button>
+              <button class="pick-btn gf ${pk.gf ? 'on' : ''}" data-id="${p.id}" data-who="gf">💗 의진</button>
+            </div>
+            <div class="actions">
+              <button type="button" data-tmap="${p.id}">🧭 T맵</button>
+              <a href="${p.blog || `https://search.naver.com/search.naver?query=${encodeURIComponent('속초 ' + p.name + ' 후기')}`}" target="_blank" rel="noopener">후기 검색</a>
+              <button type="button" data-detail="${p.id}">상세</button>
+              ${p.isCustom ? `<button type="button" class="del-btn" data-del="${p.id}">삭제</button>` : ''}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+        root.appendChild(grid);
+      });
+
+      const anyCount = allPlaces.filter(p => picks[p.id]?.me || picks[p.id]?.gf).length;
+      const pct = allPlaces.length ? Math.round((anyCount / allPlaces.length) * 100) : 0;
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('summaryText').textContent =
+        `선택된 장소 ${anyCount}/${allPlaces.length}곳 (${pct}%) · 둘 중 한 명이라도 체크하면 실시간 공유 & 지도에 표시됩니다.`;
+    }
+
+    function openDetailModal(p) {
+      const m = document.getElementById('modalContent');
+      m.innerHTML = `
+        <h3 style="margin-top:0">${p.name}</h3>
+        <p class="addr">${p.addr || '주소 미입력'}</p>
+        <p class="desc">${p.desc || ''}</p>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn primary" id="modalTmapBtn">🧭 T맵 길안내</button>
+          <a class="btn" href="${p.blog || `https://search.naver.com/search.naver?query=${encodeURIComponent('속초 ' + p.name + ' 후기')}`}" target="_blank" rel="noopener">네이버 후기 열기</a>
+          <button class="btn" id="closeModalBtn">닫기</button>
+        </div>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('modalTmapBtn').onclick = () => openTmap(p);
+      document.getElementById('closeModalBtn').onclick = closeModal;
+    }
+
+    function openAddModal() {
+      const m = document.getElementById('modalContent');
+      m.innerHTML = `
+        <h3 style="margin-top:0">➕ 새 맛집 · 장소 추가 (둘 다 바로 보임)</h3>
+        <form id="addPlaceForm">
+          <div class="form-group">
+            <label>장소 이름 *</label>
+            <input type="text" id="newName" required placeholder="예: 속초 항아리물회" />
+          </div>
+          <div class="form-group">
+            <label>카테고리 *</label>
+            <select id="newCategory">
+              <option value="아침|food">아침</option>
+              <option value="점심|food" selected>점심</option>
+              <option value="저녁|food">저녁</option>
+              <option value="시장|spot">중앙시장</option>
+              <option value="카페|spot">카페</option>
+              <option value="핫플|spot">핫플 · 포토스팟</option>
+              <option value="숙소|stay">숙소 · 충전</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>주소 또는 위치 (선택)</label>
+            <input type="text" id="newAddr" placeholder="예: 강원 속초시 해오름로 137" />
+          </div>
+          <div class="form-group">
+            <label>한줄 메모 / 추천 메뉴 (선택)</label>
+            <input type="text" id="newDesc" placeholder="예: 인스타에서 본 해산물 물회 맛집!" />
+          </div>
+          <div class="actions" style="margin-top:16px">
+            <button type="submit" class="btn add">저장하고 공유하기</button>
+            <button type="button" class="btn" id="closeModalBtn">취소</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('closeModalBtn').onclick = closeModal;
+      document.getElementById('addPlaceForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newName').value.trim();
+        if (!name) return;
+        const [category, section] = document.getElementById('newCategory').value.split('|');
+        const addr = document.getElementById('newAddr').value.trim();
+        const desc = document.getElementById('newDesc').value.trim();
+
+        const newRef = push(customPlacesRef);
+        const newPlace = {
+          name,
+          category,
+          section,
+          addr: addr || '강원 속초시 (상세 주소 검색)',
+          desc: desc || '직접 추가한 추천 장소',
+          lat: 38.204 + (Math.random() - 0.5) * 0.02,
+          lng: 128.591 + (Math.random() - 0.5) * 0.02,
+          blog: `https://search.naver.com/search.naver?query=${encodeURIComponent('속초 ' + name + ' 후기')}`,
+          isCustom: true,
+          createdAt: Date.now()
+        };
+
+        try {
+          await set(newRef, newPlace);
+          showToast(`'${name}' 추가 완료! 두 사람 화면에 바로 보입니다.`);
+          closeModal();
+        } catch (err) {
+          console.error(err);
+          showToast('DB 저장 실패: Firebase 규칙을 확인해 주세요.');
         }
       };
-
-      const m = document.getElementById('detail-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function renderDetailPickButtons(id) {
-      const pk = getPick(id);
-      document.getElementById('modal-pick-buttons').innerHTML = `
-        <button type="button" onclick="togglePick('${id}', 'me')" class="flex-1 rounded-xl border py-2.5 text-sm font-extrabold transition ${pk.me ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-200 bg-blue-50 text-blue-700'}">
-          ${pk.me ? '✓ 홍선 픽 완료' : '+ 홍선 픽 담기'}
-        </button>
-        <button type="button" onclick="togglePick('${id}', 'gf')" class="flex-1 rounded-xl border py-2.5 text-sm font-extrabold transition ${pk.gf ? 'border-pink-500 bg-pink-500 text-white' : 'border-pink-200 bg-pink-50 text-pink-700'}">
-          ${pk.gf ? '✓ 의진 픽 완료' : '+ 의진 픽 담기'}
-        </button>
-      `;
-    }
-
-    function closeDetailModal() {
-      const m = document.getElementById('detail-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      currentModalPlaceId = null;
     }
 
     function openBasketModal() {
-      const picked = places.filter(p => {
-        const pk = getPick(p.id);
-        return pk.me || pk.gf;
+      const allPlaces = getAllPlaces();
+      const selected = allPlaces.filter(p => picks[p.id]?.me || picks[p.id]?.gf);
+      const lines = selected.map(p => {
+        const pk = picks[p.id];
+        const tag = pk.me && pk.gf ? '[공통❤️]' : pk.me ? '[홍선💙]' : '[의진💗]';
+        return `${tag} ${p.name} (${p.category}) - ${p.addr}`;
       });
-      const body = document.getElementById('basket-body');
-      if (!picked.length) {
-        body.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">아직 체크한 장소가 없어요!</div>';
+      const text = lines.length ? lines.join('\n') : '아직 체크한 장소가 없어요.';
+      const m = document.getElementById('modalContent');
+      m.innerHTML = `
+        <h3 style="margin-top:0">🧺 우리 픽 요약 (${selected.length}곳)</h3>
+        <textarea id="shareText" style="width:100%;height:220px;border-radius:12px;padding:10px;border:1px solid #ddd" readonly>${text}</textarea>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn primary" id="copyShareBtn">📋 카톡 공유용 복사</button>
+          <button class="btn" id="closeModalBtn">닫기</button>
+        </div>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('copyShareBtn').onclick = () => {
+        navigator.clipboard?.writeText(text).then(() => showToast('카톡 공유용 목록을 복사했어요!'));
+      };
+      document.getElementById('closeModalBtn').onclick = closeModal;
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    // 실시간 Firebase 리스너 연결
+    onValue(picksRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data && typeof data === 'object') {
+        picks = data;
+        saveLocalPicks();
       } else {
-        body.innerHTML = picked.map(p => {
-          const pk = getPick(p.id);
-          const badge = (pk.me && pk.gf) ? '❤️ 둘다' : (pk.me ? '💙 홍선' : '💗 의진');
-          return `
-            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
-              <div>
-                <div class="text-[11px] font-bold text-slate-500">${CATEGORY_META[p.cat].label} · ${badge}</div>
-                <div class="text-sm font-extrabold text-slate-900">${p.name}</div>
-                <div class="text-[11px] text-slate-400">${p.addr}</div>
-              </div>
-              <button type="button" onclick="copyText('${p.name.replace(/'/g, "\\'")}'); showToast('장소 이름 복사됨!');" class="shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
-                복사
-              </button>
-            </div>
-          `;
-        }).join('');
+        picks = {};
       }
-      const m = document.getElementById('basket-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
+      setSyncStatus(true, '🟢 실시간 동기화 ON');
+      renderSections();
+      renderMap();
+    }, (err) => {
+      console.error('Firebase picks error:', err);
+      setSyncStatus(false, '🔴 DB 연결 오류 (로컬 모드)');
+    });
 
-    function closeBasketModal() {
-      const m = document.getElementById('basket-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
+    onValue(customPlacesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data && typeof data === 'object') {
+        customPlaces = Object.entries(data).map(([key, val]) => ({
+          ...val,
+          id: key,
+          isCustom: true
+        }));
+      } else {
+        customPlaces = [];
+      }
+      renderSections();
+      renderMap();
+    });
 
-    function copyBasketForKakao() {
-      const picked = places.filter(p => {
-        const pk = getPick(p.id);
-        return pk.me || pk.gf;
-      });
-      if (!picked.length) {
-        showToast('먼저 가고 싶은 곳을 체크해 주세요!');
+    document.addEventListener('click', async (e) => {
+      const pickBtn = e.target.closest('.pick-btn');
+      if (pickBtn) {
+        const { id, who } = pickBtn.dataset;
+        picks[id] = picks[id] || {};
+        const nextVal = !picks[id][who];
+        picks[id][who] = nextVal;
+        saveLocalPicks();
+        renderSections();
+        renderMap();
+        try {
+          await set(ref(db, `trip/picks/${id}/${who}`), nextVal);
+        } catch (err) {
+          console.error(err);
+          showToast('실시간 저장에 실패했습니다.');
+        }
         return;
       }
-      let txt = '🎄 [홍선♥의진 속초 2박 3일] 우리가 고른 픽\n\n';
-      picked.forEach(p => {
-        const pk = getPick(p.id);
-        const tag = (pk.me && pk.gf) ? '❤️둘다' : (pk.me ? '💙홍선' : '💗의진');
-        txt += `• [${tag}] ${p.name} (${p.addr})\n`;
-      });
-      copyText(txt.trim());
-      showToast('📋 카톡 공유용 목록이 복사되었습니다!');
-    }
+      const delId = e.target.closest('[data-del]')?.dataset.del;
+      if (delId) {
+        if (confirm('추가한 이 장소를 목록에서 삭제할까요?')) {
+          try {
+            await remove(ref(db, `trip/customPlaces/${delId}`));
+            await remove(ref(db, `trip/picks/${delId}`));
+            showToast('장소를 삭제했습니다.');
+          } catch (err) {
+            console.error(err);
+            showToast('삭제에 실패했습니다.');
+          }
+        }
+        return;
+      }
+      const tmapId = e.target.closest('[data-tmap]')?.dataset.tmap;
+      if (tmapId) {
+        const p = getAllPlaces().find(x => x.id === tmapId);
+        if (p) openTmap(p);
+        return;
+      }
+      const detailId = e.target.closest('[data-detail]')?.dataset.detail;
+      if (detailId) {
+        const p = getAllPlaces().find(x => x.id === detailId);
+        if (p) openDetailModal(p);
+      }
+    });
 
-    function openClearPicksModal() {
-      const m = document.getElementById('clear-picks-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeClearPicksModal() {
-      const m = document.getElementById('clear-picks-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function confirmClearAllPicks() {
-      places.forEach(p => {
-        userPicks[p.id] = { me: false, gf: false };
-      });
-      saveState();
-      renderAll();
-      if (currentModalPlaceId) renderDetailPickButtons(currentModalPlaceId);
-      closeClearPicksModal();
-      showToast('↺ 모든 픽이 해제되었습니다.');
-    }
-
-    function copyText(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-    }
-
-    let toastTimer;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      t.classList.remove('opacity-0', 'translate-y-4');
-      t.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        t.classList.add('opacity-0', 'translate-y-4');
-        t.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
-    }
-
-    document.querySelectorAll('.owner-btn').forEach(btn => {
+    document.querySelectorAll('[data-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
-        ownerFilter = btn.dataset.owner;
-        document.querySelectorAll('.owner-btn').forEach(b => b.classList.remove('bg-white', 'shadow-sm'));
-        btn.classList.add('bg-white', 'shadow-sm');
-        renderAll();
+        document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderSections();
       });
     });
 
-    document.querySelectorAll('.meal-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        mealFilter = btn.dataset.meal;
-        document.querySelectorAll('.meal-btn').forEach(b => {
-          b.className = 'meal-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-600';
-        });
-        btn.className = 'meal-btn rounded-full bg-slate-900 px-3 py-1 text-white';
-        renderAll();
-      });
+    document.getElementById('toggleMapBtn').addEventListener('click', e => {
+      const el = document.getElementById('map');
+      const expanded = el.classList.toggle('expanded');
+      e.target.textContent = expanded ? '작게 보기' : '크게 보기';
+      setTimeout(() => map.invalidateSize(), 260);
     });
 
-    document.getElementById('btn-toggle-map').addEventListener('click', () => toggleMapSize());
-    document.getElementById('btn-min-map').addEventListener('click', () => {
-      setMapState(mapState === 'minimized' ? 'normal' : 'minimized');
-    });
-    document.getElementById('btn-map-header').addEventListener('click', () => {
-      setMapState(mapState === 'minimized' ? 'expanded' : (mapState === 'expanded' ? 'minimized' : 'expanded'));
-    });
-    document.getElementById('btn-fit-map').addEventListener('click', () => {
-      if (mapState === 'minimized') setMapState('normal');
-      setTimeout(fitMapBounds, 320);
+    document.getElementById('map').addEventListener('click', () => {
+      const el = document.getElementById('map');
+      if (!el.classList.contains('expanded')) {
+        el.classList.add('expanded');
+        document.getElementById('toggleMapBtn').textContent = '작게 보기';
+        setTimeout(() => map.invalidateSize(), 260);
+      }
     });
 
-    loadState();
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('openBasketBtn').addEventListener('click', openBasketModal);
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+      if (!confirm('홍선·의진 픽을 모두 해제할까요? (둘 다 화면에 반영됩니다)')) return;
+      picks = {};
+      saveLocalPicks();
+      renderSections();
+      renderMap();
+      try {
+        await set(picksRef, {});
+        showToast('모든 픽을 해제했습니다.');
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    initSnow();
     initMap();
-    renderAll();
-    // 처음엔 깔끔하게 최소화 상태로 시작하거나, 지도가 바로 보이도록 normal 후 보정
-    setMapState('minimized');
-    setTimeout(() => {
-      if (map) map.invalidateSize();
-    }, 500);
+    renderSections();
+    renderMap();
   </script>
 </body>
 </html>
